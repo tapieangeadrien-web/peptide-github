@@ -63,6 +63,16 @@
 
     function current() { return product.variants.filter(function (v) { return v.sku === sku; })[0]; }
 
+    /** Barre fixe en bas de l'écran (téléphone) : prix du format choisi + ajout au panier. */
+    function stickyBar() {
+      var variant = current();
+      var out = store.variantStock(sku).quantity <= 0;
+      return '<span class="sticky-buy__info"><strong>' + esc(product.name) + " · " + esc(variant.format) + "</strong>" +
+          '<span class="sticky-buy__price">' + utils.price(variant.price) + "</span></span>" +
+        '<button type="button" class="btn btn--primary" data-sticky-add' + (out ? " disabled" : "") + ">" +
+          (out ? "Épuisé" : ui.icon("cart") + " Ajouter") + "</button>";
+    }
+
     function buybox() {
       var variant = current();
       var stock = store.variantStock(sku);
@@ -195,7 +205,8 @@
               'Sélection par famille et numéro de référence, sans classement de ventes. <a href="#/catalogue">Voir tout le catalogue</a></p>' +
             '<div class="product-grid product-grid--featured">' + related.map(ui.productCard).join("") + "</div></section>"
           : "") +
-      "</div></div>";
+      "</div></div>" +
+      '<div class="sticky-buy" id="sticky-buy" aria-label="Achat rapide">' + stickyBar() + "</div>";
 
     return {
       title: product.name + " (" + product.sku + ") — " + cfg.brand.name,
@@ -206,7 +217,20 @@
         var lots = root.querySelector("#lots");
         var notice = root.querySelector("#buy-notice");
 
-        function redraw() { ui.rerender(box, buybox()); }
+        var sticky = root.querySelector("#sticky-buy");
+        function redraw() { ui.rerender(box, buybox()); sticky.innerHTML = stickyBar(); }
+        // La barre apparaît quand le bouton « Ajouter au panier » de la fiche n'est pas à l'écran.
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            sticky.classList.toggle("is-visible", !entries[0].isIntersecting);
+            document.body.classList.toggle("has-sticky-buy", !entries[0].isIntersecting && document.body.contains(sticky));
+          }).observe(notice);
+        }
+        sticky.addEventListener("click", function (e) {
+          if (!e.target.closest("[data-sticky-add]")) return;
+          var add = box.querySelector("#add-to-cart");
+          if (add && !add.disabled) add.click();
+        });
         function say(text, warn) {
           notice.classList.toggle("is-warn", !!warn);
           notice.innerHTML = text;

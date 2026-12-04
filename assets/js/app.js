@@ -60,6 +60,7 @@
       };
     }
 
+    document.body.classList.remove("has-sticky-buy");
     main.innerHTML = '<div class="view">' + result.html + "</div>";
     current = result;
     current.root = main.firstElementChild;

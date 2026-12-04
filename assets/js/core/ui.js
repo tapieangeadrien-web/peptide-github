@@ -94,7 +94,7 @@
           '<p class="eyebrow">' + esc(cat ? cat.name : "Catalogue") + "</p>" +
           '<h3 class="product-card__title"><a href="' + href + '">' + esc(product.name) + "</a></h3>" +
           '<p class="sku">Réf. ' + esc(product.sku) + "</p>" +
-          (store.universeOf(product) === "recherche" ? '<p class="product-card__usage">Usage : recherche uniquement</p>' : "") +
+          (store.universeOf(product) === "recherche" ? '<p class="product-card__usage"><span class="product-card__usage-label">Usage : </span>recherche uniquement</p>' : "") +
           '<ul class="product-card__formats" aria-label="Formats">' + product.variants.map(function (v) {
             var out = store.variantStock(v.sku).quantity <= 0;
             return '<li><a class="format-btn' + (out ? " format-btn--out" : "") + '" href="' + utils.buildHash("/produit/" + product.slug, { format: v.sku }) + '">' +

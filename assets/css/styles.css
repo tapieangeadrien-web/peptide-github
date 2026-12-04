@@ -805,9 +805,7 @@ figure { margin: 0; }
   .demo-strip { font-size: .76rem; }
 }
 
-@media (max-width: 380px) {
-  .product-grid, .product-grid--3 { grid-template-columns: minmax(0, 1fr); }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -881,5 +879,57 @@ a.trust__item:hover strong { text-decoration: underline; text-underline-offset: 
   .col-card__body { padding: 10px 12px 12px; }
   .col-card__body strong { font-size: .9rem; }
   .col-card__count { font-size: .8rem; }
-  .home-selection .product-card:nth-child(n+5) { display: none; }
+  .home-selection .product-card:nth-child(n+7) { display: none; }
 }
+
+/* ---------- Téléphone : cartes compactes et barre d'achat ---------- */
+.sticky-buy { display: none; }
+@media (max-width: 640px) {
+  /* cartes produit : l'essentiel seulement (nom, formats, prix, dispo) */
+  .product-card__body .eyebrow, .product-card__body .sku, .product-card__doc, .product-card__body > .btn--block { display: none; }
+  .product-card__body { padding: 10px 10px 12px; gap: 2px; }
+  .product-card__title { font-size: .98rem; line-height: 1.25; }
+  .product-card__usage { margin-top: 3px; font-size: .6rem; letter-spacing: .03em; }
+  .product-card__usage-label { display: none; }
+  .product-card__formats { gap: 5px; margin-top: 8px; }
+  .format-btn { min-width: 0; padding: 4px 8px; }
+  .format-btn__format { font-size: .8rem; }
+  .format-btn__price { font-size: .68rem; }
+  .product-card__foot { margin: auto 0 0; padding-top: 10px; gap: 4px 6px; }
+  .product-card__foot .price { font-size: 1.02rem; }
+  .product-card__foot .price__from { font-size: .7rem; }
+  .product-card__foot .badge { font-size: .68rem; padding: 2px 7px; }
+  .product-card .fav { width: 34px; height: 34px; top: 8px; right: 8px; }
+  .product-card .fav .icon { width: 16px; height: 16px; }
+
+  /* accueil : bannière, collections, produit phare et engagements plus compacts */
+  .shop-hero__art .vial-group { max-width: 270px; }
+  .col-card__media { aspect-ratio: 16 / 9; overflow: hidden; }
+  .feature__media { aspect-ratio: 2 / 1; overflow: hidden; }
+  .feature__body { padding: 18px 16px; }
+  .feature__body .hero__actions { margin: 16px 0 10px !important; }
+  .why-grid { gap: 10px; }
+  .why-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 12px; padding: 14px; }
+  .why-card > .icon { grid-row: span 2; width: 26px; height: 26px; }
+  .why-card h3 { margin: 0; font-size: 1rem; }
+  .why-card p { font-size: .88rem; }
+
+  /* fiche produit : image moins haute, fil d'Ariane discret */
+  .product__media { aspect-ratio: 16 / 10; }
+  .breadcrumb { font-size: .8rem; margin-bottom: 12px; }
+
+  /* barre « Ajouter » fixée en bas de l'écran */
+  .sticky-buy {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 18px rgba(15, 30, 46, .1); transform: translateY(110%); transition: transform .2s ease-out; visibility: hidden;
+  }
+  .sticky-buy.is-visible { transform: none; visibility: visible; }
+  .sticky-buy__info { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+  .sticky-buy__info strong { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-buy__price { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .sticky-buy .btn { flex: 0 0 auto; }
+  body.has-sticky-buy .site-footer { padding-bottom: 80px; }
+  body.has-sticky-buy .toasts { bottom: 86px; }
+}
+@media (prefers-reduced-motion: reduce) { .sticky-buy { transition: none; } }
