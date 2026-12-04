@@ -361,8 +361,7 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 
 /* ---------- Catalogue ---------- */
 .filters {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end;
-  padding: 18px; margin-bottom: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px; margin-bottom: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .filters .field { margin: 0; }
 .filters .field label { font-size: .8rem; }
@@ -385,23 +384,38 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 @media (max-width: 1080px) {
   .catalog-layout--side .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.filters-toggle { display: none; }
+.filters__bar { display: flex; align-items: stretch; gap: 10px; }
+.filters__bar .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.filters__bar .field--search { flex: 1 1 auto; min-width: 0; }
+.filters__bar .field--sort { flex: 0 0 240px; }
+.filters-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.filters-toggle[aria-expanded="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.filters-toggle[aria-expanded="true"] .filters-toggle__count:not(:empty) { background: #fff; color: var(--ink); }
 .filters-toggle .icon { width: 18px; height: 18px; }
+.filters__panel {
+  display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.filters.is-open .filters__panel { display: grid; }
+.field--hidden { display: none; }
+.site-nav .site-nav__label, .site-nav ul.site-nav__collections { display: none; }
 .filters-toggle__count:not(:empty) {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
   font-size: .75rem; font-weight: 700; color: #fff; background: var(--ink); border-radius: 99px;
 }
 @media (max-width: 860px) {
-  .page-head--catalog { padding: 20px 0 16px; }
-  .page-head--catalog .lead { display: none; }
-  .filters .filters-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; grid-column: 1 / -1; }
-  .filters:not(.is-open) .field:not(.field--search),
-  .filters:not(.is-open) #catalog-reset { display: none; }
+  .page-head--catalog { padding: 14px 0 12px; }
+  .page-head--catalog .lead, .page-head--catalog .breadcrumb { display: none; }
+  .page-head--catalog h1 { font-size: 1.7rem; margin: 0; }
+  .page-head--catalog .container > p { margin-top: 8px !important; }
+  .filters__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters__panel .btn { grid-column: 1 / -1; }
   .catalog-layout--side { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .collections { position: static; }
-  .collections__title { margin-bottom: 10px; }
-  .collections ul { flex-direction: row; flex-wrap: wrap; gap: 8px; }
-  .collections__item { width: auto; padding: 8px 12px; font-size: .88rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); }
+  .collections__title { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .collections ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .collections li { display: flex; }
+  .collections__item { flex: 1; padding: 10px 12px; font-size: .88rem; line-height: 1.25; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
   .collections__item.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
   .collections__item.is-active .collections__count { color: #C4CED8; }
 }
@@ -692,9 +706,8 @@ figure { margin: 0; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .product-grid--featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .filters .field--search { grid-column: 1 / -1; }
-  .filters .btn { grid-column: 1 / -1; }
+  .filters__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters__panel .btn { grid-column: 1 / -1; }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step:nth-child(2) { border-right: 0; }
@@ -714,6 +727,10 @@ figure { margin: 0; }
     background: var(--ivory); border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
   }
   .site-nav.is-open { display: flex; }
+  .site-nav nav { width: 100%; }
+  .site-nav .site-nav__label { display: block; margin: 16px 4px 6px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .site-nav ul.site-nav__collections { display: flex; }
+  .site-nav__collections a { display: block; padding: 11px 4px 11px 12px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
   .site-nav ul { flex-direction: column; gap: 0; }
   .site-nav a[data-nav] { padding: 13px 4px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
   .site-nav a[data-nav][aria-current="page"] { box-shadow: inset 3px 0 0 var(--accent-strong); padding-left: 12px; }
@@ -746,8 +763,11 @@ figure { margin: 0; }
   .product-card__title { font-size: 1rem; }
   .cat-grid { grid-template-columns: minmax(0, 1fr); }
   .cat-card { min-height: 0; }
-  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
-  .filters .btn { grid-column: 1 / -1; }
+  .filters { padding: 10px; }
+  .filters__bar { flex-wrap: wrap; gap: 8px; }
+  .filters__bar .field--search { flex: 1 0 100%; }
+  .filters__bar .field--sort { flex: 1 1 0; min-width: 0; }
+  .filters-toggle { flex: 0 0 auto; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .step { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .16); }

@@ -143,17 +143,23 @@
       }) +
       '<div class="page-body"><div class="container">' +
         '<div class="catalog-layout' + (collections.length ? " catalog-layout--side" : "") + '">' + collectionMenu() + '<div class="catalog-main">' +
-        '<form class="filters" id="catalog-filters" aria-label="Filtrer le catalogue">' +
-          ui.field({ label: "Recherche", name: "q", type: "search", value: state.q, plain: true, cls: "field--search", attrs: 'placeholder="Nom, référence, format…" autocomplete="off"' }) +
-          '<button type="button" class="btn btn--ghost filters-toggle" id="filters-toggle" aria-expanded="false">' +
-            ui.icon("filter") + '<span>Filtres et tri</span><span class="filters-toggle__count" id="filters-count"></span></button>' +
-          ui.field({ label: "Univers", name: "univers", type: "select", plain: true, options: options(universes.map(function (u) { return [u.id, u.name]; }), state.univers, "Tous les univers") }) +
-          ui.field({ label: "Famille", name: "cat", type: "select", plain: true, options: categoryOptions() }) +
-          ui.field({ label: "Disponibilité", name: "dispo", type: "select", plain: true, options: options(Object.keys(store.STATUS).map(function (k) { return [k, store.STATUS[k].label]; }), state.dispo, "Toutes") }) +
-          ui.field({ label: "Format", name: "format", type: "select", plain: true, options: options(formats.map(function (f) { return [f, f]; }), state.format, "Tous les formats") }) +
-          ui.field({ label: "Certificat d’analyse", name: "coa", type: "select", plain: true, options: options(Object.keys(COA).map(function (k) { return [k, COA[k]]; }), state.coa, "Tous") }) +
-          ui.field({ label: "Trier par", name: "tri", type: "select", plain: true, options: options(Object.keys(SORTS).map(function (k) { return [k, SORTS[k]]; }), state.tri) }) +
-          '<button type="button" class="btn btn--ghost" id="catalog-reset">Réinitialiser</button>' +
+        '<form class="filters" id="catalog-filters" aria-label="Rechercher, trier et filtrer le catalogue">' +
+          // Barre toujours visible : recherche, tri, bouton « Filtres ».
+          '<div class="filters__bar">' +
+            ui.field({ label: "Recherche", name: "q", type: "search", value: state.q, plain: true, cls: "field--search", attrs: 'placeholder="Rechercher un produit…" autocomplete="off"' }) +
+            ui.field({ label: "Trier par", name: "tri", type: "select", plain: true, cls: "field--sort", options: options(Object.keys(SORTS).map(function (k) { return [k, "Tri : " + SORTS[k]]; }), state.tri) }) +
+            '<button type="button" class="btn btn--ghost filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel">' +
+              ui.icon("filter") + '<span>Filtres</span><span class="filters-toggle__count" id="filters-count"></span></button>' +
+          "</div>" +
+          // Panneau replié : s'ouvre avec le bouton « Filtres ».
+          '<div class="filters__panel" id="filters-panel">' +
+            ui.field({ label: "Univers", name: "univers", type: "select", plain: true, cls: universes.length < 2 ? "field--hidden" : "", options: options(universes.map(function (u) { return [u.id, u.name]; }), state.univers, "Tous les univers") }) +
+            ui.field({ label: "Famille", name: "cat", type: "select", plain: true, options: categoryOptions() }) +
+            ui.field({ label: "Disponibilité", name: "dispo", type: "select", plain: true, options: options(Object.keys(store.STATUS).map(function (k) { return [k, store.STATUS[k].label]; }), state.dispo, "Toutes") }) +
+            ui.field({ label: "Format", name: "format", type: "select", plain: true, options: options(formats.map(function (f) { return [f, f]; }), state.format, "Tous les formats") }) +
+            ui.field({ label: "Certificat d’analyse", name: "coa", type: "select", plain: true, options: options(Object.keys(COA).map(function (k) { return [k, COA[k]]; }), state.coa, "Tous") }) +
+            '<button type="button" class="btn btn--ghost" id="catalog-reset">Réinitialiser</button>' +
+          "</div>" +
         "</form>" +
         '<div class="results-bar"><p id="catalog-count" role="status" aria-live="polite">Chargement du catalogue…</p><div class="chips" id="catalog-chips"></div></div>' +
         '<div id="catalog-results" aria-busy="true"><div class="product-grid">' + ui.skeletonCards(8) + "</div></div>" +
@@ -178,18 +184,13 @@
             : "Aucune référence ne correspond à ces critères.";
           chipBox.innerHTML = chips();
           var isCollection = (App.data.collectionMenu || []).indexOf(state.cat) >= 0;
-          var active = [state.dispo, state.format, state.coa, state.tri !== "nom", state.cat && !isCollection, state.univers && !state.cat]
+          var active = [state.dispo, state.format, state.coa, state.cat && !isCollection, universes.length > 1 && state.univers && !state.cat]
             .filter(Boolean).length;
           root.querySelector("#filters-count").textContent = active ? String(active) : "";
           root.querySelectorAll("[data-col]").forEach(function (b) {
             var on = b.getAttribute("data-col") === state.cat;
             b.classList.toggle("is-active", on);
             if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-            // Sur téléphone, le menu défile à l'horizontale : on amène la collection choisie à l'écran.
-            var list = b.closest("ul");
-            if (on && list && list.scrollWidth > list.clientWidth) {
-              list.scrollLeft = b.parentNode.offsetLeft - list.offsetLeft - 16;
-            }
           });
           results.innerHTML = list.length
             ? '<div class="product-grid">' + list.map(ui.productCard).join("") + "</div>"
@@ -232,7 +233,7 @@
           draw();
         });
         form.addEventListener("submit", function (e) { e.preventDefault(); });
-        // Sur téléphone : les filtres sont repliés derrière le bouton « Filtres et tri ».
+        // Les filtres sont repliés derrière le bouton « Filtres ».
         var toggle = root.querySelector("#filters-toggle");
         toggle.addEventListener("click", function () {
           var open = !form.classList.contains("is-open");

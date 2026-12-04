@@ -91,6 +91,15 @@
           '<a class="linklike" href="' + utils.buildHash("/catalogue", { univers: u.id }) + '">Tout l’univers ' + ui.icon("arrow") + "</a></div>" +
         '<div class="cat-grid">' + list.map(catCard).join("") + "</div></div>";
     }).join("");
+    // Accès direct aux collections (MES_COLLECTIONS) depuis l'accueil.
+    var homeCollections = (App.data.collectionMenu || []).map(function (id) { return store.category(id); })
+      .filter(function (c) { return c && store.productsInCategory(c.id).length > 0; });
+    if (homeCollections.length) {
+      familiesHtml = '<div class="universe-block">' +
+        '<div class="universe-block__head"><h3>Collections</h3>' +
+          '<a class="linklike" href="#/catalogue">Tout le catalogue ' + ui.icon("arrow") + "</a></div>" +
+        '<div class="cat-grid">' + homeCollections.map(catCard).join("") + "</div></div>" + familiesHtml;
+    }
     var faq = App.data.faq;
     var homeFaq = [faq[0].items[0], faq[1].items[0], faq[1].items[1], faq[2].items[0]];
 

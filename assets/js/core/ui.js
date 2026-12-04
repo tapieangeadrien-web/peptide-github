@@ -229,7 +229,17 @@
           '<div class="site-nav" id="site-nav">' +
             '<nav aria-label="Navigation principale"><ul>' +
               ui.NAV.map(function (item) { return '<li><a href="' + item.href + '" data-nav>' + esc(item.label) + "</a></li>"; }).join("") +
-            "</ul></nav>" +
+            "</ul>" +
+            // Collections : visibles dans le menu du téléphone, pour y aller en un geste.
+            (function () {
+              var cols = (App.data.collectionMenu || []).map(function (id) { return store.category(id); })
+                .filter(function (c) { return c && store.productsInCategory(c.id).length > 0; });
+              if (!cols.length) return "";
+              return '<p class="site-nav__label">Collections</p><ul class="site-nav__collections">' + cols.map(function (c) {
+                return '<li><a href="' + utils.buildHash("/catalogue", { cat: c.id }) + '">' + esc(c.name) + "</a></li>";
+              }).join("") + "</ul>";
+            })() +
+            "</nav>" +
             '<form class="search" id="site-search" role="search" action="#/catalogue">' +
               '<label class="sr-only" for="site-search-input">Rechercher une référence</label>' +
               '<input class="input search__input" id="site-search-input" type="search" name="q" placeholder="Nom, référence, format…" autocomplete="off">' +
