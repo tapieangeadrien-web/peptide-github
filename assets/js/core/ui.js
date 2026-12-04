@@ -9,6 +9,7 @@
     cart: '<path d="M3 4h2.2l2.3 11h10.4l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
     user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    filter: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
     file: '<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12.5h6M9.5 16h6"/>',
@@ -66,7 +67,7 @@
       }).join("") + "</ol></nav>";
     },
     pageHead: function (opts) {
-      return '<header class="page-head"><div class="container">' +
+      return '<header class="page-head' + (opts.cls ? " " + opts.cls : "") + '"><div class="container">' +
         (opts.breadcrumb ? ui.breadcrumb(opts.breadcrumb) : "") +
         (opts.eyebrow ? '<p class="eyebrow">' + esc(opts.eyebrow) + "</p>" : "") +
         "<h1>" + esc(opts.title) + "</h1>" +

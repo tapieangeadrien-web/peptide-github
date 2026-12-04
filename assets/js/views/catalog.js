@@ -135,6 +135,7 @@
 
     var html =
       ui.pageHead({
+        cls: "page-head--catalog",
         breadcrumb: [{ label: "Accueil", href: "#/" }, { label: "Catalogue" }],
         title: "Catalogue",
         lead: "Recherchez une référence par nom, numéro ou format, puis filtrez par famille, disponibilité et certificat d’analyse.",
@@ -144,6 +145,8 @@
         '<div class="catalog-layout' + (collections.length ? " catalog-layout--side" : "") + '">' + collectionMenu() + '<div class="catalog-main">' +
         '<form class="filters" id="catalog-filters" aria-label="Filtrer le catalogue">' +
           ui.field({ label: "Recherche", name: "q", type: "search", value: state.q, plain: true, cls: "field--search", attrs: 'placeholder="Nom, référence, format…" autocomplete="off"' }) +
+          '<button type="button" class="btn btn--ghost filters-toggle" id="filters-toggle" aria-expanded="false">' +
+            ui.icon("filter") + '<span>Filtres et tri</span><span class="filters-toggle__count" id="filters-count"></span></button>' +
           ui.field({ label: "Univers", name: "univers", type: "select", plain: true, options: options(universes.map(function (u) { return [u.id, u.name]; }), state.univers, "Tous les univers") }) +
           ui.field({ label: "Famille", name: "cat", type: "select", plain: true, options: categoryOptions() }) +
           ui.field({ label: "Disponibilité", name: "dispo", type: "select", plain: true, options: options(Object.keys(store.STATUS).map(function (k) { return [k, store.STATUS[k].label]; }), state.dispo, "Toutes") }) +
@@ -174,6 +177,10 @@
             ? utils.plural(list.length, "référence affichée", "références affichées")
             : "Aucune référence ne correspond à ces critères.";
           chipBox.innerHTML = chips();
+          var isCollection = (App.data.collectionMenu || []).indexOf(state.cat) >= 0;
+          var active = [state.dispo, state.format, state.coa, state.tri !== "nom", state.cat && !isCollection, state.univers && !state.cat]
+            .filter(Boolean).length;
+          root.querySelector("#filters-count").textContent = active ? String(active) : "";
           root.querySelectorAll("[data-col]").forEach(function (b) {
             var on = b.getAttribute("data-col") === state.cat;
             b.classList.toggle("is-active", on);
@@ -225,6 +232,13 @@
           draw();
         });
         form.addEventListener("submit", function (e) { e.preventDefault(); });
+        // Sur téléphone : les filtres sont repliés derrière le bouton « Filtres et tri ».
+        var toggle = root.querySelector("#filters-toggle");
+        toggle.addEventListener("click", function () {
+          var open = !form.classList.contains("is-open");
+          form.classList.toggle("is-open", open);
+          toggle.setAttribute("aria-expanded", String(open));
+        });
         root.querySelector("#catalog-reset").addEventListener("click", reset);
         root.addEventListener("click", function (e) {
           var col = e.target.closest("[data-col]");
