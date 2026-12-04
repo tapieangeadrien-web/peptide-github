@@ -78,7 +78,7 @@
     var inStock = products.filter(function (p) { return store.productStatus(p) !== "out"; });
     var ordered = inStock.concat(products.filter(function (p) { return store.productStatus(p) === "out"; }));
     var heroProducts = (spotlight ? [spotlight] : []).concat(ordered.filter(function (p) { return !spotlight || p.id !== spotlight.id; })).slice(0, 3);
-    var selection = ordered.filter(function (p) { return !spotlight || p.id !== spotlight.id; }).slice(0, 8);
+    var selection = ordered.slice(0, 8);
 
     // Collections (MES_COLLECTIONS), sinon les familles visibles du catalogue.
     var collections = (App.data.collectionMenu || []).map(function (id) { return store.category(id); })
@@ -92,13 +92,10 @@
       var list = store.productsInCategory(cat.id);
       var cover = list.filter(function (p) { return store.productStatus(p) !== "out"; })[0] || list[0];
       return '<a class="col-card" href="' + utils.buildHash("/catalogue", { cat: cat.id }) + '">' +
-        '<span class="col-card__media">' + art.vial(cover, { w: 240, h: 170 }) + "</span>" +
         '<span class="col-card__body"><strong>' + esc(cat.name) + "</strong>" +
-          '<span class="col-card__count">' + utils.plural(list.length, "produit", "produits") + " " + ui.icon("arrow") + "</span></span></a>";
+          '<span class="col-card__count">' + utils.plural(list.length, "produit", "produits") + " " + ui.icon("arrow") + "</span></span>" +
+        '<span class="col-card__media">' + art.vial(cover, { w: 240, h: 170 }) + "</span></a>";
     }
-
-    var faq = App.data.faq;
-    var homeFaq = [faq[0].items[0], faq[1].items[0], faq[1].items[1], faq[2].items[0]];
 
     var html =
       '<section class="shop-hero"><div class="container shop-hero__grid">' +
@@ -115,20 +112,11 @@
         (heroProducts.length ? '<div class="shop-hero__art">' + art.vialGroup(heroProducts, { w: 520, h: 380 }) + "</div>" : "") +
       "</div></section>" +
 
-      '<section class="trust" aria-label="Nos engagements"><div class="container trust__grid">' +
-        '<div class="trust__item">' + ui.icon("file") + "<span><strong>Certificat par lot</strong><span>COA consultable sur la fiche</span></span></div>" +
-        '<div class="trust__item">' + ui.icon("box") + "<span><strong>Expédition suivie</strong><span>Colis discret et protégé</span></span></div>" +
-        '<div class="trust__item">' + ui.icon("check") + "<span><strong>Formats & prix clairs</strong><span>Chaque dosage affiché</span></span></div>" +
-        '<a class="trust__item" href="#/aide">' + ui.icon("info") + "<span><strong>Aide & contact</strong><span>FAQ, livraison, retours</span></span></a>" +
-      "</div></section>" +
-
-      (quiz ? App.questionnaire.html(quiz) : "") +
-
       (collections.length ?
       '<section class="section section--tight" aria-labelledby="home-cols"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Collections</p><h2 id="home-cols">Trouvez ce que vous cherchez</h2></div>' +
+        '<div class="section__head"><div><h2 id="home-cols">Nos catégories</h2></div>' +
           '<a class="linklike" href="#/catalogue">Tout le catalogue ' + ui.icon("arrow") + "</a></div>" +
-        '<div class="col-grid">' + collections.map(colCard).join("") + "</div>" +
+        '<div class="col-grid col-grid--big">' + collections.map(colCard).join("") + "</div>" +
       "</div></section>" : "") +
 
       (selection.length ?
@@ -142,21 +130,13 @@
         ui.empty({ title: "Aucune référence pour le moment", text: "Le catalogue est vide. Ajoutez des références dans mes-produits.js.", action: '<a class="btn btn--primary" href="#/catalogue">Ouvrir le catalogue</a>' }) +
       "</div></section>")) +
 
-      (spotlight ? spotlightHtml(spotlight) : "") +
+      (quiz ? App.questionnaire.html(quiz) : "") +
 
-      '<section class="section section--paper section--tight" aria-labelledby="home-why"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">' + esc(cfg.brand.name) + '</p><h2 id="home-why">Pourquoi nous choisir</h2></div></div>' +
-        '<div class="why-grid">' +
-          '<div class="why-card">' + ui.icon("layers") + "<h3>Sélection rigoureuse</h3><p>Un catalogue court, avec pour chaque produit sa référence, ses formats et sa disponibilité réelle.</p></div>" +
-          '<div class="why-card">' + ui.icon("file") + "<h3>Documents par lot</h3><p>Le certificat d’analyse fourni pour un lot est joint à sa fiche. Sans document, la fiche l’indique.</p></div>" +
-          '<div class="why-card">' + ui.icon("box") + "<h3>Conditionnement soigné</h3><p>Flacons protégés, colis discret et numéro de suivi pour chaque expédition.</p></div>" +
-        "</div>" +
-      "</div></section>" +
-
-      '<section class="section section--tight" aria-labelledby="home-faq"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Aide</p><h2 id="home-faq">Avant de commander</h2></div>' +
-          '<a class="linklike" href="#/aide">Toute l’aide ' + ui.icon("arrow") + "</a></div>" +
-        '<div class="faq">' + App.views.faqItems(homeFaq) + "</div>" +
+      '<section class="trust" aria-label="Nos engagements"><div class="container trust__grid">' +
+        '<div class="trust__item">' + ui.icon("file") + "<span><strong>Certificat par lot</strong><span>COA consultable sur la fiche</span></span></div>" +
+        '<div class="trust__item">' + ui.icon("box") + "<span><strong>Expédition suivie</strong><span>Colis discret et protégé</span></span></div>" +
+        '<div class="trust__item">' + ui.icon("check") + "<span><strong>Formats & prix clairs</strong><span>Chaque dosage affiché</span></span></div>" +
+        '<a class="trust__item" href="#/aide">' + ui.icon("info") + "<span><strong>Aide & contact</strong><span>FAQ, livraison, retours</span></span></a>" +
       "</div></section>" +
 
       '<section class="research-band" aria-label="Avertissement"><div class="container research-band__inner">' + ui.icon("alert") +
