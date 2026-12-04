@@ -1,0 +1,175 @@
+/*
+ * Illustrations moléculaires abstraites, générées en SVG.
+ * Elles sont décoratives : elles ne représentent pas la structure réelle
+ * d'un produit. Chaque référence obtient un motif stable dérivé de son SKU.
+ */
+(function (App) {
+  "use strict";
+
+  function hash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function rng(seed) {
+    var a = hash(String(seed)) || 1;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function f(n) { return Math.round(n * 10) / 10; }
+
+  function line(a, b, cls) {
+    return '<line class="' + (cls || "mol-bond") + '" x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '"/>';
+  }
+
+  function hexagon(cx, cy, r) {
+    var pts = [];
+    for (var i = 0; i < 6; i++) {
+      var angle = Math.PI / 3 * i + Math.PI / 6;
+      pts.push(f(cx + r * Math.cos(angle)) + "," + f(cy + r * Math.sin(angle)));
+    }
+    return '<polygon class="mol-ring" points="' + pts.join(" ") + '"/>';
+  }
+
+  /** Dessine une chaîne en zigzag avec ramifications, dans un groupe SVG. */
+  function chain(seed, w, h, opts) {
+    opts = opts || {};
+    var rnd = rng(seed);
+    var n = opts.nodes || (6 + Math.floor(rnd() * 3));
+    var padX = w * 0.14;
+    var step = (w - 2 * padX) / (n - 1);
+    var midY = h / 2;
+    var amp = h * 0.085;
+    var r = Math.max(3.5, h * 0.022);
+    var pts = [], bonds = "", nodes = "", i;
+
+    for (i = 0; i < n; i++) {
+      pts.push([padX + i * step, midY + (i % 2 ? -amp : amp) + (rnd() - 0.5) * amp * 0.5]);
+    }
+    for (i = 0; i < n - 1; i++) {
+      bonds += line(pts[i], pts[i + 1]);
+      if (rnd() < 0.28) {
+        bonds += line([pts[i][0], pts[i][1] + 5], [pts[i + 1][0], pts[i + 1][1] + 5], "mol-bond mol-bond--thin");
+      }
+    }
+    pts.forEach(function (p, index) {
+      if (rnd() < 0.64) {
+        var dir = index % 2 ? -1 : 1;
+        var len = h * (0.15 + rnd() * 0.1);
+        var q = [p[0] + (rnd() - 0.5) * step * 0.45, p[1] + dir * len];
+        bonds += line(p, q);
+        if (rnd() < 0.42) {
+          var rr = h * 0.075;
+          nodes += hexagon(q[0], q[1] + dir * rr, rr);
+        } else {
+          nodes += '<circle class="mol-node mol-node--accent" cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + f(r * 0.9) + '"/>';
+        }
+      }
+      nodes += '<circle class="mol-node" cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + f(r) + '"/>';
+    });
+    return bonds + nodes;
+  }
+
+  var CAP_COLORS = ["#0A6F6D", "#8A3B12", "#3C4A5B", "#6B3FA0", "#B23A48", "#2E6FB7", "#B07A12", "#2F7D4F"];
+
+  /** Coupe un nom en lignes courtes pour l'étiquette (3 lignes au plus). */
+  function labelLines(name) {
+    var words = String(name).split(/\s+/), lines = [], cur = "";
+    words.forEach(function (w) {
+      if (cur && (cur + " " + w).length > 10) { lines.push(cur); cur = w; }
+      else cur = cur ? cur + " " + w : w;
+    });
+    if (cur) lines.push(cur);
+    if (lines.length > 3) lines = lines.slice(0, 2).concat([lines.slice(2).join(" ")]);
+    return lines;
+  }
+
+  function txt(x, y, size, weight, fill, content, extra) {
+    return '<text x="' + f(x) + '" y="' + f(y) + '" font-size="' + f(size) + '" font-weight="' + weight + '" fill="' + fill +
+      '" text-anchor="middle"' + (extra || "") + ">" + App.utils.esc(content) + "</text>";
+  }
+
+  /** Flacon dessiné, avec le nom, le format et la référence sur l'étiquette. */
+  function vialShape(product, cx, top, scale) {
+    var cap = CAP_COLORS[hash(product.sku || product.name) % CAP_COLORS.length];
+    var formats = (product.variants || []).map(function (v) { return v.format; });
+    var fmt = formats.length > 2 ? formats[0] + " …" : formats.join(" / ");
+    var s = scale, x = function (v) { return f(cx + v * s); }, y = function (v) { return f(top + v * s); };
+    var bw = 84, bx = -bw / 2;                          // corps du flacon
+    var lines = labelLines(product.name);
+    var longest = lines.reduce(function (m, l) { return Math.max(m, l.length); }, 1);
+    var fs = Math.min(14, 68 / (longest * 0.74));       // taille du nom selon sa longueur
+    var fsF = Math.min(9.5, 68 / (Math.max(fmt.length, 1) * 0.6));
+    var nameTop = 112 + (3 - lines.length) * fs * 0.45;
+    var g = "";
+    // ombre
+    g += '<ellipse cx="' + x(0) + '" cy="' + y(212) + '" rx="' + f(52 * s) + '" ry="' + f(6 * s) + '" fill="rgba(15,30,46,.14)"/>';
+    // verre : col + épaule + corps
+    g += '<path d="M' + x(-22) + " " + y(52) + " L" + x(-22) + " " + y(62) + " Q" + x(-22) + " " + y(70) + " " + x(bx) + " " + y(76) +
+      " L" + x(bx) + " " + y(200) + " Q" + x(bx) + " " + y(208) + " " + x(bx + 8) + " " + y(208) +
+      " L" + x(-bx - 8) + " " + y(208) + " Q" + x(-bx) + " " + y(208) + " " + x(-bx) + " " + y(200) +
+      " L" + x(-bx) + " " + y(76) + " Q" + x(22) + " " + y(70) + " " + x(22) + " " + y(62) + " L" + x(22) + " " + y(52) + ' Z"' +
+      ' fill="rgba(235,244,246,.9)" stroke="#9FB3BC" stroke-width="' + f(1.4 * s) + '"/>';
+    // poudre lyophilisée
+    g += '<rect x="' + x(bx + 5) + '" y="' + y(182) + '" width="' + f((bw - 10) * s) + '" height="' + f(21 * s) + '" rx="' + f(4 * s) + '" fill="#FFFFFF" stroke="#E2E8EA" stroke-width="' + f(s) + '"/>';
+    // étiquette
+    g += '<rect x="' + x(bx) + '" y="' + y(92) + '" width="' + f(bw * s) + '" height="' + f(82 * s) + '" fill="#FFFFFF" stroke="#D5DDE0" stroke-width="' + f(s) + '"/>';
+    g += '<rect x="' + x(bx) + '" y="' + y(92) + '" width="' + f(bw * s) + '" height="' + f(9 * s) + '" fill="' + cap + '"/>';
+    lines.forEach(function (l, i) { g += txt(cx, top + (nameTop + i * fs * 1.08) * s, fs * s, 700, "#0F1E2E", l); });
+    g += txt(cx, top + 152 * s, fsF * s, 600, cap, fmt);
+    g += txt(cx, top + 166 * s, 7 * s, 400, "#66727F", product.sku || "", ' font-family="ui-monospace, Menlo, monospace"');
+    // reflet
+    g += '<rect x="' + x(bx + 7) + '" y="' + y(80) + '" width="' + f(5 * s) + '" height="' + f(118 * s) + '" rx="' + f(2.5 * s) + '" fill="rgba(255,255,255,.75)"/>';
+    // sertissage métal + capsule
+    g += '<rect x="' + x(-27) + '" y="' + y(38) + '" width="' + f(54 * s) + '" height="' + f(16 * s) + '" rx="' + f(2 * s) + '" fill="#B9C2C8" stroke="#8E9AA2" stroke-width="' + f(s) + '"/>';
+    g += '<rect x="' + x(-31) + '" y="' + y(12) + '" width="' + f(62 * s) + '" height="' + f(28 * s) + '" rx="' + f(5 * s) + '" fill="' + cap + '"/>';
+    g += '<rect x="' + x(-25) + '" y="' + y(16) + '" width="' + f(8 * s) + '" height="' + f(20 * s) + '" rx="' + f(3 * s) + '" fill="rgba(255,255,255,.28)"/>';
+    return g;
+  }
+
+  var art = {
+    /** Flacon illustré d'un produit (fond moléculaire discret). `label` rend l'image accessible. */
+    vial: function (product, opts) {
+      opts = opts || {};
+      var w = opts.w || 320, h = opts.h || 220;
+      var a11y = opts.label
+        ? 'role="img" aria-label="' + App.utils.esc(opts.label) + '"'
+        : 'aria-hidden="true" focusable="false"';
+      var scale = (h * 0.94) / 218;
+      return '<svg class="mol vial" viewBox="0 0 ' + w + " " + h + '" ' + a11y + ' font-family="inherit">' +
+        '<g opacity=".35">' + chain(product.sku, w, h, opts) + "</g>" +
+        vialShape(product, w / 2, h * 0.02, scale) + "</svg>";
+    },
+
+    /** Illustration d'une référence. `label` rend l'image accessible ; sinon elle est décorative. */
+    molecule: function (seed, opts) {
+      opts = opts || {};
+      var w = opts.w || 320, h = opts.h || 220;
+      var a11y = opts.label
+        ? 'role="img" aria-label="' + App.utils.esc(opts.label) + '"'
+        : 'aria-hidden="true" focusable="false"';
+      return '<svg class="mol" viewBox="0 0 ' + w + " " + h + '" ' + a11y + ">" + chain(seed, w, h, opts) + "</svg>";
+    },
+
+    /** Composition plus large pour l'accueil : trois chaînes superposées. */
+    hero: function () {
+      var w = 560, h = 440;
+      return '<svg class="mol mol--hero" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true" focusable="false">' +
+        '<g class="mol-layer mol-layer--back" transform="translate(-30 -120) rotate(-8 280 220)">' + chain("hero-back", w, h, { nodes: 9 }) + "</g>" +
+        '<g class="mol-layer mol-layer--mid" transform="translate(20 120) rotate(6 280 220)">' + chain("hero-mid", w, h, { nodes: 8 }) + "</g>" +
+        '<g class="mol-layer mol-layer--front">' + chain("hero-front-2", w, h, { nodes: 7 }) + "</g>" +
+        "</svg>";
+    }
+  };
+
+  App.art = art;
+})(window.App);

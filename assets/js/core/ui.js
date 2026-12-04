@@ -1,0 +1,312 @@
+/* Composants d'interface partagés : icônes, en-tête, pied de page, cartes, formulaires. */
+(function (App) {
+  "use strict";
+  var cfg = App.config, utils = App.utils, store = App.store, art = App.art;
+  var esc = utils.esc;
+
+  var ICONS = {
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    cart: '<path d="M3 4h2.2l2.3 11h10.4l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
+    user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    file: '<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12.5h6M9.5 16h6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    edit: '<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>',
+    layers: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>',
+    box: '<path d="M4 8l8-4 8 4v8.5l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8.5"/>',
+    download: '<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/>',
+    refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>'
+  };
+
+  var ui = {
+    icon: function (name, cls) {
+      return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + "</svg>";
+    },
+
+    /* ---------- Étiquettes ---------- */
+    demoTag: function (text) {
+      return '<span class="tag tag--demo">' + esc(text || "Données de démonstration") + "</span>";
+    },
+    statusBadge: function (status) {
+      return '<span class="badge badge--' + status + '">' + esc(store.STATUS[status].label) + "</span>";
+    },
+    /** Champ réel manquant : affiché tel quel plutôt qu'inventé. */
+    todo: function (text) {
+      return '<p class="todo"><span class="todo__tag">À compléter</span><span>' + esc(text) + "</span></p>";
+    },
+    missing: function (text) {
+      return '<span class="missing">' + esc(text || "À compléter") + "</span>";
+    },
+    notice: function (opts) {
+      return '<div class="notice notice--' + (opts.type || "info") + '"' + (opts.role ? ' role="' + opts.role + '"' : "") + ">" +
+        ui.icon(opts.type === "warn" ? "alert" : "info") +
+        "<div>" + (opts.title ? "<strong>" + esc(opts.title) + "</strong> " : "") + opts.html + "</div></div>";
+    },
+    demoNotice: function (html) {
+      return ui.notice({ type: "warn", title: "Démonstration — aucun achat réel.", html: html || "Panier et commande sont simulés : aucun paiement, aucune expédition." });
+    },
+    empty: function (opts) {
+      return '<div class="empty">' + ui.icon(opts.icon || "box", "empty__icon") +
+        "<h2>" + esc(opts.title) + "</h2><p>" + esc(opts.text) + "</p>" + (opts.action || "") + "</div>";
+    },
+    breadcrumb: function (items) {
+      return '<nav class="breadcrumb" aria-label="Fil d’Ariane"><ol>' + items.map(function (item, i) {
+        var last = i === items.length - 1;
+        return "<li>" + (last || !item.href
+          ? '<span aria-current="page">' + esc(item.label) + "</span>"
+          : '<a href="' + item.href + '">' + esc(item.label) + "</a>") + "</li>";
+      }).join("") + "</ol></nav>";
+    },
+    pageHead: function (opts) {
+      return '<header class="page-head"><div class="container">' +
+        (opts.breadcrumb ? ui.breadcrumb(opts.breadcrumb) : "") +
+        (opts.eyebrow ? '<p class="eyebrow">' + esc(opts.eyebrow) + "</p>" : "") +
+        "<h1>" + esc(opts.title) + "</h1>" +
+        (opts.lead ? '<p class="lead">' + esc(opts.lead) + "</p>" : "") +
+        (opts.extra || "") + "</div></header>";
+    },
+
+    /* ---------- Carte produit ---------- */
+    favButton: function (product) {
+      var on = store.isFavorite(product.id);
+      return '<button type="button" class="fav' + (on ? " is-on" : "") + '" data-fav="' + esc(product.id) + '" aria-pressed="' + on + '"' +
+        ' aria-label="' + (on ? "Retirer des favoris : " : "Ajouter aux favoris : ") + esc(product.name) + '">' + ui.icon("heart") + "</button>";
+    },
+    productCard: function (product) {
+      var cat = store.category(product.category);
+      var status = store.productStatus(product);
+      var prices = product.variants.map(function (v) { return v.price; });
+      var min = Math.min.apply(null, prices);
+      var href = "#/produit/" + encodeURIComponent(product.slug);
+      return '<article class="card product-card">' +
+        '<a class="product-card__media" href="' + href + '" tabindex="-1" aria-hidden="true">' + art.vial(product) + "</a>" +
+        ui.favButton(product) +
+        '<div class="product-card__body">' +
+          '<p class="eyebrow">' + esc(cat ? cat.name : "Catalogue") + "</p>" +
+          '<h3 class="product-card__title"><a href="' + href + '">' + esc(product.name) + "</a></h3>" +
+          '<p class="sku">Réf. ' + esc(product.sku) + "</p>" +
+          (store.universeOf(product) === "recherche" ? '<p class="product-card__usage">Usage : recherche uniquement</p>' : "") +
+          '<ul class="product-card__formats" aria-label="Formats">' + product.variants.map(function (v) {
+            var out = store.variantStock(v.sku).quantity <= 0;
+            return '<li><a class="format-btn' + (out ? " format-btn--out" : "") + '" href="' + utils.buildHash("/produit/" + product.slug, { format: v.sku }) + '">' +
+              '<span class="format-btn__format">' + esc(v.format) + "</span>" +
+              '<span class="format-btn__price">' + utils.price(v.price) + (out ? '<span class="sr-only"> · épuisé</span>' : "") + "</span></a></li>";
+          }).join("") + "</ul>" +
+          '<p class="product-card__doc">' + (store.productHasCoa(product)
+            ? '<span class="badge badge--doc">Certificat d’analyse disponible</span>'
+            : '<span class="badge badge--nodoc">Certificat à ajouter</span>') + "</p>" +
+          '<div class="product-card__foot">' +
+            '<p class="price">' + (prices.length > 1 ? '<span class="price__from">À partir de</span> ' : "") + utils.price(min) + "</p>" +
+            ui.statusBadge(status) +
+          "</div>" +
+          '<a class="btn btn--ghost btn--block" href="' + href + '">Voir la fiche<span class="sr-only"> : ' + esc(product.name) + "</span></a>" +
+        "</div></article>";
+    },
+    skeletonCards: function (n) {
+      var html = "";
+      for (var i = 0; i < n; i++) {
+        html += '<div class="card product-card skeleton" aria-hidden="true"><div class="skeleton__media"></div><div class="product-card__body"><div class="skeleton__line" style="width:40%"></div><div class="skeleton__line" style="width:80%"></div><div class="skeleton__line" style="width:55%"></div></div></div>';
+      }
+      return html;
+    },
+
+    /* ---------- Formulaires ---------- */
+    field: function (opts) {
+      var id = opts.id || "f-" + opts.name;
+      var describedBy = [];
+      if (opts.hint) describedBy.push(id + "-hint");
+      describedBy.push(id + "-error");
+      var common = ' id="' + id + '" name="' + opts.name + '"' + (opts.required ? ' required aria-required="true"' : "") +
+        ' aria-describedby="' + describedBy.join(" ") + '"' + (opts.attrs ? " " + opts.attrs : "");
+      var control;
+      if (opts.type === "textarea") {
+        control = '<textarea class="input" rows="' + (opts.rows || 4) + '"' + common + ">" + esc(opts.value) + "</textarea>";
+      } else if (opts.type === "select") {
+        control = '<select class="input"' + common + ">" + opts.options + "</select>";
+      } else {
+        control = '<input class="input" type="' + (opts.type || "text") + '" value="' + esc(opts.value) + '"' + common + ">";
+      }
+      return '<div class="field' + (opts.cls ? " " + opts.cls : "") + '"' + (opts.wrapId ? ' id="' + opts.wrapId + '"' : "") + ">" +
+        '<label for="' + id + '">' + esc(opts.label) + (opts.required ? ' <span class="field__req" aria-hidden="true">*</span>' : (opts.plain ? "" : ' <span class="field__opt">(facultatif)</span>')) + "</label>" +
+        control +
+        (opts.hint ? '<p class="field__hint" id="' + id + '-hint">' + esc(opts.hint) + "</p>" : "") +
+        '<p class="field__error" id="' + id + '-error" data-error-for="' + opts.name + '"></p></div>';
+    },
+    /** Affiche les erreurs { nomDuChamp: message } et place le focus sur la première. */
+    showErrors: function (form, errors) {
+      var first = null;
+      form.querySelectorAll("[data-error-for]").forEach(function (node) {
+        var name = node.getAttribute("data-error-for");
+        var input = form.querySelector('[name="' + name + '"]');
+        var message = errors[name] || "";
+        node.textContent = message;
+        if (input) {
+          if (message) { input.setAttribute("aria-invalid", "true"); if (!first) first = input; }
+          else input.removeAttribute("aria-invalid");
+        }
+      });
+      if (first) first.focus();
+      return !first;
+    },
+    stepper: function (opts) {
+      var min = opts.min || 1;
+      return '<div class="stepper">' +
+        '<button type="button" class="stepper__btn" data-step="-1" data-fid="' + opts.fid + '-minus" aria-label="Diminuer la quantité"' + (opts.value <= min || opts.disabled ? " disabled" : "") + ">" + ui.icon("minus") + "</button>" +
+        '<input class="stepper__input" type="number" inputmode="numeric" min="' + min + '" max="' + opts.max + '" value="' + opts.value + '" aria-label="' + esc(opts.label) + '" data-fid="' + opts.fid + '"' + (opts.disabled ? " disabled" : "") + ">" +
+        '<button type="button" class="stepper__btn" data-step="1" data-fid="' + opts.fid + '-plus" aria-label="Augmenter la quantité"' + (opts.value >= opts.max || opts.disabled ? " disabled" : "") + ">" + ui.icon("plus") + "</button>" +
+        "</div>";
+    },
+
+    /** Remplace le contenu d'une zone en conservant le focus clavier (attribut data-fid). */
+    rerender: function (node, html) {
+      var active = document.activeElement;
+      var fid = active && node.contains(active) ? active.getAttribute("data-fid") : null;
+      node.innerHTML = html;
+      if (fid) {
+        var target = node.querySelector('[data-fid="' + fid + '"]');
+        if (target && target.disabled) target = node.querySelector('[data-fid="' + fid.replace(/-(minus|plus)$/, "") + '"]');
+        if (target) target.focus({ preventScroll: true });
+      }
+    },
+
+    /* ---------- Messages ---------- */
+    toast: function (message, opts) {
+      opts = opts || {};
+      var host = document.getElementById("toasts");
+      var node = document.createElement("div");
+      node.className = "toast toast--" + (opts.type || "ok");
+      node.innerHTML = ui.icon(opts.type === "error" ? "alert" : "check") + "<span>" + esc(message) + "</span>" +
+        (opts.href ? ' <a href="' + opts.href + '">' + esc(opts.linkLabel || "Voir") + "</a>" : "");
+      host.appendChild(node);
+      setTimeout(function () { node.classList.add("is-leaving"); }, 4200);
+      setTimeout(function () { node.remove(); }, 4700);
+    },
+    /** Boîte de confirmation accessible ; renvoie une promesse (true si confirmé). */
+    confirm: function (opts) {
+      return new Promise(function (resolve) {
+        var dialog = document.createElement("dialog");
+        dialog.className = "dialog dialog--confirm";
+        dialog.setAttribute("aria-labelledby", "confirm-title");
+        dialog.innerHTML = '<form method="dialog"><h2 id="confirm-title">' + esc(opts.title) + "</h2><p>" + esc(opts.message) + "</p>" +
+          '<div class="dialog__actions"><button class="btn btn--ghost" value="cancel">Annuler</button>' +
+          '<button class="btn ' + (opts.danger ? "btn--danger" : "btn--primary") + '" value="ok">' + esc(opts.confirmLabel || "Confirmer") + "</button></div></form>";
+        document.body.appendChild(dialog);
+        dialog.addEventListener("close", function () {
+          resolve(dialog.returnValue === "ok");
+          dialog.remove();
+        });
+        dialog.showModal();
+      });
+    },
+
+    /* ---------- En-tête et pied de page ---------- */
+    NAV: [
+      { href: "#/catalogue", label: "Catalogue", match: /^\/(catalogue|produit)/ },
+      { href: "#/qualite", label: "Qualité & COA", match: /^\/qualite/ },
+      { href: "#/a-propos", label: "À propos", match: /^\/a-propos/ },
+      { href: "#/aide", label: "Aide", match: /^\/(aide|contact|livraison|retours)/ }
+    ],
+
+    renderChrome: function () {
+      document.getElementById("demo-strip").innerHTML =
+        '<p class="demo-strip"><strong>Site de démonstration</strong> — catalogue, prix et stocks fictifs. Aucun achat réel, aucun paiement.</p>';
+
+      document.getElementById("site-header").innerHTML =
+        '<div class="container site-header__bar">' +
+          '<a class="logo" href="#/" aria-label="' + esc(cfg.brand.name) + ' — accueil">' +
+            '<svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M7 20l6-8 6 8 6-8"/><circle cx="13" cy="12" r="2.2"/><circle cx="19" cy="20" r="2.2"/></svg>' +
+            '<span class="logo__text">' + esc(cfg.brand.name) + "</span></a>" +
+          '<button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">' + ui.icon("menu") + '<span class="sr-only">Menu</span></button>' +
+          '<div class="site-nav" id="site-nav">' +
+            '<nav aria-label="Navigation principale"><ul>' +
+              ui.NAV.map(function (item) { return '<li><a href="' + item.href + '" data-nav>' + esc(item.label) + "</a></li>"; }).join("") +
+            "</ul></nav>" +
+            '<form class="search" id="site-search" role="search" action="#/catalogue">' +
+              '<label class="sr-only" for="site-search-input">Rechercher une référence</label>' +
+              '<input class="input search__input" id="site-search-input" type="search" name="q" placeholder="Nom, référence, format…" autocomplete="off">' +
+              '<button class="search__btn" type="submit" aria-label="Lancer la recherche">' + ui.icon("search") + "</button>" +
+            "</form>" +
+          "</div>" +
+          '<div class="site-header__tools">' +
+            '<a class="icon-btn" href="#/compte" aria-label="Espace client">' + ui.icon("user") + "</a>" +
+            '<a class="icon-btn cart-link" href="#/panier" id="cart-link">' + ui.icon("cart") + '<span class="cart-link__count" id="cart-count" aria-hidden="true"></span><span class="sr-only" id="cart-label">Panier</span></a>' +
+          "</div>" +
+        "</div>";
+
+      var year = new Date().getFullYear();
+      document.getElementById("site-footer").innerHTML =
+        '<div class="container site-footer__grid">' +
+          '<div class="site-footer__brand"><p class="logo__text">' + esc(cfg.brand.name) + "</p>" +
+            "<p>" + esc(cfg.brand.baseline) + ".</p>" +
+            '<p class="site-footer__note">Nom provisoire. Ce site est une maquette : il ne constitue ni une offre de vente, ni un conseil.</p></div>' +
+          ui.footerCol("Boutique", [["#/catalogue", "Catalogue"], ["#/qualite", "Qualité & COA"], ["#/panier", "Panier"], ["#/compte", "Espace client"]]) +
+          ui.footerCol("Informations", [["#/a-propos", "À propos"], ["#/aide", "Aide & FAQ"], ["#/contact", "Contact"], ["#/livraison", "Livraison"], ["#/retours", "Retours"]]) +
+          ui.footerCol("Cadre légal", [["#/conditions", "Conditions de vente"], ["#/confidentialite", "Confidentialité"], ["#/mentions-legales", "Mentions légales"], ["#/admin", "Administration (démo)"]]) +
+        "</div>" +
+        '<div class="container site-footer__bottom"><p>© ' + year + " " + esc(cfg.brand.name) + " — démonstration. Les pages légales contiennent des champs à compléter.</p></div>";
+
+      // Menu mobile
+      var toggle = document.getElementById("nav-toggle");
+      var nav = document.getElementById("site-nav");
+      toggle.addEventListener("click", function () {
+        var open = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          nav.classList.remove("is-open");
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.focus();
+        }
+      });
+
+      // Recherche : renvoie vers le catalogue filtré
+      document.getElementById("site-search").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var q = document.getElementById("site-search-input").value.trim();
+        var target = utils.buildHash("/catalogue", { q: q });
+        if (location.hash === target) window.dispatchEvent(new HashChangeEvent("hashchange"));
+        else location.hash = target;
+      });
+
+      ui.updateCartCount();
+    },
+    footerCol: function (title, links) {
+      return '<nav class="site-footer__col" aria-label="' + esc(title) + '"><h2>' + esc(title) + "</h2><ul>" +
+        links.map(function (l) { return '<li><a href="' + l[0] + '">' + esc(l[1]) + "</a></li>"; }).join("") + "</ul></nav>";
+    },
+    /** Met à jour la navigation après un changement de page. */
+    syncChrome: function (path, query) {
+      document.querySelectorAll("[data-nav]").forEach(function (link, i) {
+        if (ui.NAV[i].match.test(path)) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      var nav = document.getElementById("site-nav");
+      nav.classList.remove("is-open");
+      document.getElementById("nav-toggle").setAttribute("aria-expanded", "false");
+      document.getElementById("site-search-input").value = path === "/catalogue" ? (query.q || "") : "";
+      var cart = document.getElementById("cart-link");
+      if (path === "/panier") cart.setAttribute("aria-current", "page"); else cart.removeAttribute("aria-current");
+    },
+    updateCartCount: function () {
+      var count = store.cartCount();
+      var badge = document.getElementById("cart-count");
+      if (!badge) return;
+      badge.textContent = count > 0 ? String(count) : "";
+      badge.hidden = count === 0;
+      document.getElementById("cart-label").textContent = count > 0
+        ? "Panier, " + utils.plural(count, "article", "articles")
+        : "Panier, vide";
+    }
+  };
+
+  App.ui = ui;
+})(window.App);
