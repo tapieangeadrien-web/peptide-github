@@ -41,6 +41,10 @@ var MES_COLLECTIONS = [
     produits: []
   },
   {
+    nom: "Gestion du poids & Métabolisme",
+    produits: ["Retatrutide", "MOTS-c", "AOD-9604", "Tesamorelin"]
+  },
+  {
     nom: "Agonistes GLP-1 / incrétines",
     produits: ["Retatrutide"]
   },
