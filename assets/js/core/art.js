@@ -150,6 +150,24 @@
         vialShape(product, w / 2, h * 0.02, scale) + "</svg>";
     },
 
+    /** Trois flacons côte à côte (le central plus grand), pour la bannière d'accueil. */
+    vialGroup: function (products, opts) {
+      opts = opts || {};
+      var w = opts.w || 520, h = opts.h || 380;
+      var list = (products || []).slice(0, 3);
+      var slots = list.length === 1 ? [{ x: .5, k: .86 }]
+        : list.length === 2 ? [{ x: .32, k: .74 }, { x: .68, k: .74 }]
+        : [{ x: .22, k: .62 }, { x: .78, k: .62 }, { x: .5, k: .86 }];
+      // ordre de dessin : les côtés d'abord, le flacon central par-dessus
+      var order = list.length === 3 ? [list[1], list[2], list[0]] : list;
+      var g = '<circle cx="' + f(w / 2) + '" cy="' + f(h * .52) + '" r="' + f(h * .42) + '" fill="rgba(53,184,179,.16)"/>';
+      order.forEach(function (p, i) {
+        var sl = slots[i], scale = (h * sl.k) / 218;
+        g += vialShape(p, w * sl.x, h * .96 - 214 * scale, scale);
+      });
+      return '<svg class="mol vial-group" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true" focusable="false" font-family="inherit">' + g + "</svg>";
+    },
+
     /** Illustration d'une référence. `label` rend l'image accessible ; sinon elle est décorative. */
     molecule: function (seed, opts) {
       opts = opts || {};

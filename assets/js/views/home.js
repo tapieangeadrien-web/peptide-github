@@ -19,7 +19,6 @@
     // Référence à la une : choix éditorial de la configuration, sinon la première disponible.
     var spotlight = store.productBySlug((cfg.home || {}).featuredProductSlug) ||
       products.filter(function (p) { return store.productStatus(p) !== "out"; })[0] || products[0] || null;
-    var featured = products.filter(function (p) { return !spotlight || p.id !== spotlight.id; }).slice(0, 4);
 
     function spotlightHtml(p) {
       var cat = store.category(p.category);
@@ -27,7 +26,7 @@
       return '<section class="section" aria-labelledby="home-feature"><div class="container"><div class="feature">' +
         '<a class="feature__media" href="' + href + '" tabindex="-1" aria-hidden="true">' + art.vial(p, { w: 520, h: 380 }) + "</a>" +
         '<div class="feature__body">' +
-          '<p class="eyebrow">À la une</p>' +
+          '<p class="eyebrow">Produit phare</p>' +
           '<h2 id="home-feature">' + esc(p.name) + "</h2>" +
           '<p class="sku">Réf. ' + esc(p.sku) + (cat ? " · " + esc(cat.name) : "") + "</p>" +
           '<ul class="feature__formats" aria-label="Formats disponibles">' + p.variants.map(function (v) {
@@ -75,92 +74,93 @@
     }
     var quiz = questionnaireData();
 
-    function catCard(cat) {
-      var count = store.productsInCategory(cat.id).length;
-      return '<a class="cat-card" href="' + utils.buildHash("/catalogue", { cat: cat.id }) + '">' +
-        '<span class="cat-card__media">' + art.molecule("famille-" + cat.id, { w: 320, h: 130, nodes: 7 }) + "</span>" +
-        '<span class="cat-card__count">' + utils.plural(count, "référence", "références") + "</span>" +
-        "<h3>" + esc(cat.name) + "</h3><p>" + esc(cat.description) + "</p>" +
-        '<span class="cat-card__more">Voir les références ' + ui.icon("arrow") + "</span></a>";
-    }
-    var familiesHtml = store.universes().map(function (u) {
-      var list = store.visibleCategories(u.id).filter(function (c) { return store.productsInCategory(c.id).length > 0; });
-      if (!list.length) return "";
-      return '<div class="universe-block">' +
-        '<div class="universe-block__head"><h3>' + esc(u.name) + "</h3>" +
-          '<a class="linklike" href="' + utils.buildHash("/catalogue", { univers: u.id }) + '">Tout l’univers ' + ui.icon("arrow") + "</a></div>" +
-        '<div class="cat-grid">' + list.map(catCard).join("") + "</div></div>";
-    }).join("");
-    // Accès direct aux collections (MES_COLLECTIONS) depuis l'accueil.
-    var homeCollections = (App.data.collectionMenu || []).map(function (id) { return store.category(id); })
+    // Produits disponibles d'abord, puis dans l'ordre de leur numéro.
+    var inStock = products.filter(function (p) { return store.productStatus(p) !== "out"; });
+    var ordered = inStock.concat(products.filter(function (p) { return store.productStatus(p) === "out"; }));
+    var heroProducts = (spotlight ? [spotlight] : []).concat(ordered.filter(function (p) { return !spotlight || p.id !== spotlight.id; })).slice(0, 3);
+    var selection = ordered.filter(function (p) { return !spotlight || p.id !== spotlight.id; }).slice(0, 8);
+
+    // Collections (MES_COLLECTIONS), sinon les familles visibles du catalogue.
+    var collections = (App.data.collectionMenu || []).map(function (id) { return store.category(id); })
       .filter(function (c) { return c && store.productsInCategory(c.id).length > 0; });
-    if (homeCollections.length) {
-      familiesHtml = '<div class="universe-block">' +
-        '<div class="universe-block__head"><h3>Collections</h3>' +
-          '<a class="linklike" href="#/catalogue">Tout le catalogue ' + ui.icon("arrow") + "</a></div>" +
-        '<div class="cat-grid">' + homeCollections.map(catCard).join("") + "</div></div>" + familiesHtml;
+    if (!collections.length) {
+      store.universes().forEach(function (u) {
+        collections = collections.concat(store.visibleCategories(u.id).filter(function (c) { return store.productsInCategory(c.id).length > 0; }));
+      });
     }
+    function colCard(cat) {
+      var list = store.productsInCategory(cat.id);
+      var cover = list.filter(function (p) { return store.productStatus(p) !== "out"; })[0] || list[0];
+      return '<a class="col-card" href="' + utils.buildHash("/catalogue", { cat: cat.id }) + '">' +
+        '<span class="col-card__media">' + art.vial(cover, { w: 240, h: 170 }) + "</span>" +
+        '<span class="col-card__body"><strong>' + esc(cat.name) + "</strong>" +
+          '<span class="col-card__count">' + utils.plural(list.length, "produit", "produits") + " " + ui.icon("arrow") + "</span></span></a>";
+    }
+
     var faq = App.data.faq;
     var homeFaq = [faq[0].items[0], faq[1].items[0], faq[1].items[1], faq[2].items[0]];
 
     var html =
-      '<section class="hero"><div class="container hero__grid">' +
-        "<div>" +
-          '<p class="eyebrow">' + esc(cfg.brand.baseline) + "</p>" +
-          "<h1>Des références peptidiques reliées à leur lot, du catalogue au document d’analyse.</h1>" +
-          '<p class="lead">Un catalogue spécialisé pour les acheteurs professionnels : chaque format affiche sa référence, sa disponibilité et les documents réellement fournis pour son lot.</p>' +
+      '<section class="shop-hero"><div class="container shop-hero__grid">' +
+        '<div class="shop-hero__text">' +
+          '<p class="eyebrow">Peptides de recherche</p>' +
+          "<h1>Peptides de recherche, documentés lot par lot.</h1>" +
+          '<p class="shop-hero__lead">Formats clairs, prix affichés et certificat d’analyse relié à chaque lot.</p>' +
           '<div class="hero__actions">' +
             '<a class="btn btn--primary" href="#/catalogue">Voir le catalogue ' + ui.icon("arrow") + "</a>" +
-            '<a class="btn btn--ghost" href="#/qualite">' + ui.icon("file") + " Documents qualité & COA</a>" +
+            '<a class="btn btn--light" href="#/qualite">' + ui.icon("file") + " Documents COA</a>" +
           "</div>" +
-          '<p class="hero__note">' + ui.demoTag("Démonstration") + " Catalogue, prix et stocks fictifs — aucun achat réel.</p>" +
+          '<p class="shop-hero__note">' + ui.icon("alert") + " Usage : recherche uniquement · Site de démonstration, aucun achat réel</p>" +
         "</div>" +
-        '<div class="hero__art">' + art.hero() + '<span class="hero__caption">Illustration abstraite — ne représente aucun produit</span></div>' +
+        (heroProducts.length ? '<div class="shop-hero__art">' + art.vialGroup(heroProducts, { w: 520, h: 380 }) + "</div>" : "") +
+      "</div></section>" +
+
+      '<section class="trust" aria-label="Nos engagements"><div class="container trust__grid">' +
+        '<div class="trust__item">' + ui.icon("file") + "<span><strong>Certificat par lot</strong><span>COA consultable sur la fiche</span></span></div>" +
+        '<div class="trust__item">' + ui.icon("box") + "<span><strong>Expédition suivie</strong><span>Colis discret et protégé</span></span></div>" +
+        '<div class="trust__item">' + ui.icon("check") + "<span><strong>Formats & prix clairs</strong><span>Chaque dosage affiché</span></span></div>" +
+        '<a class="trust__item" href="#/aide">' + ui.icon("info") + "<span><strong>Aide & contact</strong><span>FAQ, livraison, retours</span></span></a>" +
       "</div></section>" +
 
       (quiz ? App.questionnaire.html(quiz) : "") +
 
-      '<section class="strip" aria-label="Accès rapides"><div class="container strip__grid">' +
-        '<a class="strip__item" href="#/qualite">' + ui.icon("file") + "<span><strong>Documents par lot</strong><span>Rechercher un numéro de lot</span></span></a>" +
-        '<a class="strip__item" href="#/compte/commandes">' + ui.icon("box") + "<span><strong>Suivi de commande</strong><span>Depuis l’espace client</span></span></a>" +
-        '<a class="strip__item" href="#/aide">' + ui.icon("info") + "<span><strong>Aide & contact</strong><span>FAQ, livraison, retours</span></span></a>" +
-      "</div></section>" +
+      (collections.length ?
+      '<section class="section section--tight" aria-labelledby="home-cols"><div class="container">' +
+        '<div class="section__head"><div><p class="eyebrow">Collections</p><h2 id="home-cols">Trouvez ce que vous cherchez</h2></div>' +
+          '<a class="linklike" href="#/catalogue">Tout le catalogue ' + ui.icon("arrow") + "</a></div>" +
+        '<div class="col-grid">' + collections.map(colCard).join("") + "</div>" +
+      "</div></section>" : "") +
 
-      '<section class="section section--paper" aria-labelledby="home-cats"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Catalogue</p><h2 id="home-cats">Parcourir par famille de références</h2></div>' +
-          '<a class="btn btn--quiet" href="#/catalogue">Tout le catalogue ' + ui.icon("arrow") + "</a></div>" +
-        familiesHtml +
-      "</div></section>" +
+      (selection.length ?
+      '<section class="section section--paper section--tight" aria-labelledby="home-selection"><div class="container">' +
+        '<div class="section__head"><div><p class="eyebrow">Sélection</p><h2 id="home-selection">La sélection du moment</h2></div>' +
+          '<a class="linklike" href="#/catalogue">Voir tout ' + ui.icon("arrow") + "</a></div>" +
+        '<div class="product-grid home-selection">' + selection.map(ui.productCard).join("") + "</div>" +
+        '<p class="home-more"><a class="btn btn--ghost" href="#/catalogue">Voir les ' + products.length + " produits " + ui.icon("arrow") + "</a></p>" +
+      "</div></section>" :
+      (products.length ? "" : '<section class="section"><div class="container">' +
+        ui.empty({ title: "Aucune référence pour le moment", text: "Le catalogue est vide. Ajoutez des références dans mes-produits.js.", action: '<a class="btn btn--primary" href="#/catalogue">Ouvrir le catalogue</a>' }) +
+      "</div></section>")) +
 
       (spotlight ? spotlightHtml(spotlight) : "") +
 
-      // Une seule référence au catalogue : elle est déjà à la une, la sélection n'est pas répétée.
-      (!featured.length && products.length ? "" :
-      '<section class="section section--paper" aria-labelledby="home-selection"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Sélection</p><h2 id="home-selection">La sélection du catalogue</h2>' +
-          "<p>Sélection sans classement : les références suivantes du catalogue, dans l’ordre de leur numéro.</p></div>" +
-          ui.demoTag("Données de démonstration") + "</div>" +
-        (featured.length
-          ? '<div class="product-grid product-grid--featured">' + featured.map(ui.productCard).join("") + "</div>"
-          : ui.empty({ title: "Aucune référence pour le moment", text: "Le catalogue est vide. Ajoutez des références depuis l’administration.", action: '<a class="btn btn--primary" href="#/admin">Ouvrir l’administration</a>' })) +
-      "</div></section>") +
-
-      '<section class="section section--ink" aria-labelledby="home-trace"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Traçabilité</p><h2 id="home-trace">Le processus prévu, lot par lot</h2>' +
-          '<p style="color:#C4CED8">Ces étapes décrivent le fonctionnement visé par la boutique. Elles ne constituent pas une preuve de contrôle : seuls les documents réellement publiés pour un lot font foi.</p></div></div>' +
-        '<ol class="steps">' +
-          '<li class="step"><h3>Réception du lot</h3><p>Chaque arrivage est enregistré avec sa référence, son numéro de lot, sa date de réception et sa quantité.</p></li>' +
-          '<li class="step"><h3>Rattachement du document</h3><p>Le certificat d’analyse fourni pour ce lot précis est joint à sa fiche, avec le laboratoire et la méthode indiqués sur le document.</p></li>' +
-          '<li class="step"><h3>Publication sur la fiche</h3><p>La fiche produit affiche les lots du format choisi. Sans document, elle indique « Document à ajouter ».</p></li>' +
-          '<li class="step"><h3>Consultation par l’acheteur</h3><p>Le numéro de lot permet de retrouver le document depuis la page Qualité & COA ou l’espace client.</p></li>' +
-        "</ol>" +
-        '<p style="margin:24px 0 0"><a class="btn btn--primary" href="#/qualite">Rechercher un numéro de lot</a></p>' +
+      '<section class="section section--paper section--tight" aria-labelledby="home-why"><div class="container">' +
+        '<div class="section__head"><div><p class="eyebrow">' + esc(cfg.brand.name) + '</p><h2 id="home-why">Pourquoi nous choisir</h2></div></div>' +
+        '<div class="why-grid">' +
+          '<div class="why-card">' + ui.icon("layers") + "<h3>Sélection rigoureuse</h3><p>Un catalogue court, avec pour chaque produit sa référence, ses formats et sa disponibilité réelle.</p></div>" +
+          '<div class="why-card">' + ui.icon("file") + "<h3>Documents par lot</h3><p>Le certificat d’analyse fourni pour un lot est joint à sa fiche. Sans document, la fiche l’indique.</p></div>" +
+          '<div class="why-card">' + ui.icon("box") + "<h3>Conditionnement soigné</h3><p>Flacons protégés, colis discret et numéro de suivi pour chaque expédition.</p></div>" +
+        "</div>" +
       "</div></section>" +
 
-      '<section class="section" aria-labelledby="home-faq"><div class="container">' +
-        '<div class="section__head"><div><p class="eyebrow">Aide</p><h2 id="home-faq">Questions fréquentes</h2></div>' +
-          '<a class="btn btn--quiet" href="#/aide">Toute l’aide ' + ui.icon("arrow") + "</a></div>" +
+      '<section class="section section--tight" aria-labelledby="home-faq"><div class="container">' +
+        '<div class="section__head"><div><p class="eyebrow">Aide</p><h2 id="home-faq">Avant de commander</h2></div>' +
+          '<a class="linklike" href="#/aide">Toute l’aide ' + ui.icon("arrow") + "</a></div>" +
         '<div class="faq">' + App.views.faqItems(homeFaq) + "</div>" +
+      "</div></section>" +
+
+      '<section class="research-band" aria-label="Avertissement"><div class="container research-band__inner">' + ui.icon("alert") +
+        "<p><strong>Produits destinés exclusivement à la recherche en laboratoire.</strong> Ils ne sont pas destinés à l’usage humain ou vétérinaire, ni à un usage alimentaire, médical ou cosmétique.</p>" +
       "</div></section>";
 
     return {
