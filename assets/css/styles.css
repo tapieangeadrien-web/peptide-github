@@ -588,6 +588,20 @@ figure { margin: 0; }
 .dialog h2 { font-size: 1.45rem; }
 .dialog h3 { font-size: 1.05rem; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 .dialog--confirm { width: min(460px, calc(100vw - 32px)); }
+.dialog--notice { width: min(520px, calc(100vw - 32px)); }
+.dialog--notice form { text-align: left; }
+.dialog--notice h2 { font-size: 1.35rem; margin: 8px 0 12px; }
+.dialog--notice p { color: var(--ink-soft); font-size: .95rem; margin: 0 0 10px; }
+.notice__icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #F6E3D4; color: #8A3B12; }
+.notice__icon .icon { width: 24px; height: 24px; }
+.notice__checks { display: grid; gap: 8px; margin-top: 16px; }
+.notice__check { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.notice__check input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--ink); }
+.dialog--notice .dialog__actions .btn--primary:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .dialog--notice .dialog__actions { flex-direction: column-reverse; }
+  .dialog--notice .dialog__actions .btn { width: 100%; }
+}
 .dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .variant-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr) auto; gap: 10px; align-items: start; margin-bottom: 4px; }
 .variant-row .field { margin-bottom: 10px; }

@@ -84,6 +84,7 @@
     applyPalette();
     store.syncDemoData();
     ui.renderChrome();
+    ui.researchNotice();
 
     // Lien d'évitement : place le focus sur le contenu sans changer de page.
     document.getElementById("skip-link").addEventListener("click", function (e) {

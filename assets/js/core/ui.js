@@ -208,6 +208,55 @@
       });
     },
 
+    /* ---------- Avertissement « recherche uniquement » (première visite) ---------- */
+    researchNotice: function () {
+      var n = cfg.researchNotice;
+      if (!n || !n.afficher || !window.HTMLDialogElement) return;
+      var key = cfg.storagePrefix + "avertissement-recherche";
+      var days = Number(n.joursAvantRedemande) || 30;
+      try {
+        var seen = Number(window.localStorage.getItem(key));
+        if (seen && Date.now() - seen < days * 864e5) return;
+      } catch (err) { /* stockage indisponible : on affiche l'avertissement */ }
+
+      var checks = n.confirmations || (n.confirmation ? [n.confirmation] : []);
+      var dialog = document.createElement("dialog");
+      dialog.className = "dialog dialog--notice";
+      dialog.setAttribute("aria-labelledby", "notice-title");
+      dialog.setAttribute("aria-describedby", "notice-text");
+      dialog.innerHTML =
+        '<form method="dialog">' +
+          '<div class="notice__icon" aria-hidden="true">' + ui.icon("alert") + "</div>" +
+          '<h2 id="notice-title">' + esc(n.titre) + "</h2>" +
+          '<div id="notice-text">' + (n.texte || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
+          '<div class="notice__checks">' + checks.map(function (t, i) {
+            return '<label class="notice__check"><input type="checkbox" class="notice__box" id="notice-ok-' + i + '"> <span>' + esc(t) + "</span></label>";
+          }).join("") + "</div>" +
+          '<div class="dialog__actions">' +
+            '<button type="button" class="btn btn--ghost" id="notice-leave">' + esc(n.boutonQuitter || "Quitter") + "</button>" +
+            '<button class="btn btn--primary" value="ok" id="notice-enter" disabled>' + esc(n.boutonEntrer || "Entrer") + "</button>" +
+          "</div>" +
+        "</form>";
+      document.body.appendChild(dialog);
+      var boxes = Array.prototype.slice.call(dialog.querySelectorAll(".notice__box"));
+      var enter = dialog.querySelector("#notice-enter");
+      function update() { enter.disabled = !boxes.every(function (b) { return b.checked; }); }
+      boxes.forEach(function (b) { b.addEventListener("change", update); });
+      update();
+      // Échap ne ferme pas : il faut choisir « Entrer » ou « Quitter ».
+      dialog.addEventListener("cancel", function (e) { e.preventDefault(); });
+      dialog.querySelector("#notice-leave").addEventListener("click", function () {
+        window.location.href = utils.safeUrl(n.adresseQuitter) ? n.adresseQuitter : "https://www.google.com";
+      });
+      dialog.addEventListener("close", function () {
+        if (dialog.returnValue !== "ok") return;
+        try { window.localStorage.setItem(key, String(Date.now())); } catch (err) { /* rien */ }
+        dialog.remove();
+      });
+      dialog.showModal();
+      (boxes[0] || enter).focus();
+    },
+
     /* ---------- En-tête et pied de page ---------- */
     NAV: [
       { href: "#/catalogue", label: "Catalogue", match: /^\/(catalogue|produit)/ },

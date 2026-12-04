@@ -51,6 +51,27 @@ window.SITE_CONFIG = {
     defaultLowThreshold: 5
   },
 
+  // Avertissement affiché à la première visite (« recherche uniquement »).
+  // afficher: false pour le retirer. Il est redemandé après `joursAvantRedemande` jours.
+  researchNotice: {
+    afficher: true,
+    titre: "Produits destinés à la recherche uniquement",
+    texte: [
+      "Les produits présentés sur ce site sont destinés exclusivement à la recherche scientifique en laboratoire.",
+      "Ils ne sont pas destinés à l’usage humain ou vétérinaire, ni à un usage alimentaire, médical, cosmétique ou diagnostique.",
+      "Les informations de ce site sont fournies à titre informatif. Elles ne constituent pas un conseil médical et ne remplacent pas l’avis d’un professionnel de santé."
+    ],
+    // Une case à cocher par phrase : toutes doivent être cochées pour entrer.
+    confirmations: [
+      "Je confirme avoir 18 ans ou plus.",
+      "Je confirme consulter ce site dans le cadre d’une activité de recherche et comprendre que ces produits ne sont pas destinés à l’usage humain."
+    ],
+    boutonEntrer: "Entrer sur le site",
+    boutonQuitter: "Quitter",
+    adresseQuitter: "https://www.google.com",
+    joursAvantRedemande: 30
+  },
+
   // Accueil : référence mise en avant (choix éditorial, sans lien avec les ventes).
   // Indiquez le `slug` d'une référence du catalogue ; à défaut, la première disponible est utilisée.
   home: {
