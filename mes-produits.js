@@ -42,7 +42,7 @@ var MES_COLLECTIONS = [
   },
   {
     nom: "Gestion du poids & Métabolisme",
-    produits: ["Retatrutide", "MOTS-c", "AOD-9604", "Tesamorelin"]
+    produits: ["Retatrutide", "MOTS-c", "AOD-9604", "Tesamorelin", "Cagrilintide", "5-amino-1MQ", "SLU-PP-332"]
   },
   {
     nom: "Agonistes GLP-1 / incrétines",
@@ -50,23 +50,23 @@ var MES_COLLECTIONS = [
   },
   {
     nom: "Peptides métaboliques",
-    produits: ["MOTS-c", "AOD-9604", "Tesamorelin"]
+    produits: ["MOTS-c", "AOD-9604", "Tesamorelin", "Cagrilintide", "5-amino-1MQ", "SLU-PP-332", "NAD+"]
   },
   {
     nom: "Performance & Récupération",
     produits: ["BPC-157", "TB-500", "Wolverine", "Ipamorelin", "CJC-1295 sans DAC",
-               "CJC-1295 sans DAC + Ipamorelin", "Sermorelin", "IGF-1 LR3", "KPV"]
+               "CJC-1295 sans DAC + Ipamorelin", "Sermorelin", "IGF-1 LR3", "KPV", "CJC-1295 avec DAC", "GHRP-2", "GHRP-6", "Tesamorelin + Ipamorelin", "Ara-290"]
   },
   {
     nom: "Longévité, bien-être & esthétique",
     produits: ["GHK-Cu", "AHK-Cu", "Glow", "Klow", "Epithalon", "SS-31", "Glutathion",
                "Selank", "Semax", "Selank + Semax", "DSIP", "MT-1", "MT-2", "PT-141",
-               "Kisspeptine-10", "SNAP-8"]
+               "Kisspeptine-10", "SNAP-8", "NAD+"]
   },
   {
     nom: "Eau bactério & Accessoires",
     // Ajoutez vos accessoires comme des produits plus bas, puis écrivez leur nom ici.
-    produits: []
+    produits: ["Eau bactériostatique", "Eau stérile"]
   }
 ];
 
@@ -92,6 +92,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",           // ex. "Entre 2 et 8 °C, à l’abri de la lumière"
 
     formats: [
+      {
+        format: "10 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "20 mg",           // ex. "5 mg"
         prix: 54.99,
@@ -135,6 +147,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "10 mg",
         prix: 39.99,
         stock: 0,               // à remplir : vos flacons
@@ -169,6 +193,18 @@ var MES_PRODUITS = [
         stock: 0,               // à remplir : vos flacons
         alerteStockBas: 5,
         lot: "",                // à remplir : numéro de lot
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 99.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
         recuLe: "",
         coaFichier: "",
         coaLaboratoire: "",
@@ -234,6 +270,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "50 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "100 mg",
         prix: 49.99,
         stock: 0,               // à remplir : vos flacons
@@ -273,6 +321,18 @@ var MES_PRODUITS = [
         coaLaboratoire: "",
         coaMethode: "",
         coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 64.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
       }
     ]
   },
@@ -302,6 +362,18 @@ var MES_PRODUITS = [
         coaLaboratoire: "",
         coaMethode: "",
         coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 79.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
       }
     ]
   },
@@ -320,6 +392,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",
         prix: 49.99,
@@ -349,6 +433,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",
         prix: 49.99,
@@ -430,6 +526,18 @@ var MES_PRODUITS = [
         coaLaboratoire: "",
         coaMethode: "",
         coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 54.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
       }
     ]
   },
@@ -448,6 +556,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",
         prix: 44.99,
@@ -478,6 +598,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "10 mg",
         prix: 44.99,
         stock: 0,               // à remplir : vos flacons
@@ -506,6 +638,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 34.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",
         prix: 45.99,
@@ -536,6 +680,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "10 mg",
+        prix: 19.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "50 mg",
         prix: 44.99,
         stock: 0,               // à remplir : vos flacons
@@ -565,6 +721,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "5 mg",
+        prix: 34.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "10 mg",
         prix: 49.99,
         stock: 0,               // à remplir : vos flacons
@@ -593,6 +761,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 34.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",
         prix: 49.99,
@@ -628,6 +808,18 @@ var MES_PRODUITS = [
         stock: 0,               // à remplir : vos flacons
         alerteStockBas: 5,
         lot: "",                // à remplir : numéro de lot
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "50 mg",
+        prix: 134.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
         recuLe: "",
         coaFichier: "",
         coaLaboratoire: "",
@@ -778,6 +970,18 @@ var MES_PRODUITS = [
         coaLaboratoire: "",
         coaMethode: "",
         coaDate: ""
+      },
+      {
+        format: "1500 mg",
+        prix: 94.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
       }
     ]
   },
@@ -913,6 +1117,18 @@ var MES_PRODUITS = [
 
     formats: [
       {
+        format: "10 mg",
+        prix: 49.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
         format: "20 mg",
         prix: 89.99,
         stock: 0,               // à remplir : vos flacons
@@ -944,6 +1160,18 @@ var MES_PRODUITS = [
     conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
 
     formats: [
+      {
+        format: "5 mg",
+        prix: 44.90,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
       {
         format: "10 mg",             // ex. "10 mg"
         prix: 64.90,                // ex. 64.99
@@ -984,6 +1212,482 @@ var MES_PRODUITS = [
         format: "30 mg",
         prix: 159.90,
         stock: 10,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "40 mg",
+        prix: 204.90,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "50 mg",
+        prix: 259.90,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "60 mg",
+        prix: 294.90,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "Cagrilintide",
+    reference: "SL-030",
+    famille: "Peptides unitaires",
+    description: "Peptide de synthèse (analogue de l’amyline), poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 54.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 99.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "CJC-1295 avec DAC",
+    reference: "SL-031",
+    famille: "Peptides unitaires",
+    description: "Peptide de synthèse avec complexe d’affinité aux médicaments (DAC), poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 99.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 139.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "GHRP-2",
+    reference: "SL-032",
+    famille: "Peptides unitaires",
+    description: "Hexapeptide de synthèse, poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "158861-67-7",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 44.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "15 mg",
+        prix: 54.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "GHRP-6",
+    reference: "SL-033",
+    famille: "Peptides unitaires",
+    description: "Hexapeptide de synthèse, poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "87616-84-0",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 44.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "Ara-290",
+    reference: "SL-034",
+    famille: "Peptides unitaires",
+    description: "Peptide de 11 acides aminés, poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "10 mg",
+        prix: 54.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "Tesamorelin + Ipamorelin",
+    reference: "SL-035",
+    famille: "Associations",
+    description: "Association de deux peptides dans un même flacon (Tesamorelin 10 mg + Ipamorelin 5 mg), poudre lyophilisée.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "15 mg",
+        prix: 89.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "5-amino-1MQ",
+    reference: "SL-036",
+    famille: "Autres composés",
+    description: "Petite molécule de synthèse, poudre en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 44.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 64.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "SLU-PP-332",
+    reference: "SL-037",
+    famille: "Autres composés",
+    description: "Petite molécule de synthèse, poudre en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "5 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 mg",
+        prix: 39.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "NAD+",
+    reference: "SL-038",
+    famille: "Autres composés",
+    description: "Nicotinamide adénine dinucléotide, poudre lyophilisée en flacon.",
+
+    sequence: "",
+    masseMolaire: "663,4 g/mol",
+    cas: "53-84-9",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "100 mg",
+        prix: 24.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "500 mg",
+        prix: 29.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "1000 mg",
+        prix: 44.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "Eau bactériostatique",
+    reference: "SL-039",
+    famille: "Accessoires",
+    description: "Eau stérile contenant 0,9 % d’alcool benzylique, en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Liquide",
+    conservation: "Température ambiante, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "3 ml",
+        prix: 4.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 ml",
+        prix: 6.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  {
+    nom: "Eau stérile",
+    reference: "SL-040",
+    famille: "Accessoires",
+    description: "Eau stérile, en flacon.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Liquide",
+    conservation: "Température ambiante, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "3 ml",
+        prix: 4.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      },
+      {
+        format: "10 ml",
+        prix: 6.99,
+        stock: 0,
         alerteStockBas: 5,
         lot: "",
         recuLe: "",

@@ -340,6 +340,7 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 .format-btn:hover .format-btn__price { color: #C4CED8; }
 .format-btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
 .format-btn--out { border-style: dashed; }
+.format-btn--more { min-width: 0; justify-content: center; align-items: center; font-weight: 700; color: var(--accent-strong); }
 .format-btn--out .format-btn__format { text-decoration: line-through; text-decoration-thickness: 1px; }
 .product-card__doc { margin: 8px 0 0; }
 .product-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: auto 0 12px; padding-top: 14px; }

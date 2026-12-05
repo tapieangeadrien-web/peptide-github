@@ -95,12 +95,15 @@
           '<h3 class="product-card__title"><a href="' + href + '">' + esc(product.name) + "</a></h3>" +
           '<p class="sku">Réf. ' + esc(product.sku) + "</p>" +
           (store.universeOf(product) === "recherche" ? '<p class="product-card__usage"><span class="product-card__usage-label">Usage : </span>recherche uniquement</p>' : "") +
-          '<ul class="product-card__formats" aria-label="Formats">' + product.variants.map(function (v) {
+          '<ul class="product-card__formats" aria-label="Formats">' + product.variants.slice(0, 4).map(function (v) {
             var out = store.variantStock(v.sku).quantity <= 0;
             return '<li><a class="format-btn' + (out ? " format-btn--out" : "") + '" href="' + utils.buildHash("/produit/" + product.slug, { format: v.sku }) + '">' +
               '<span class="format-btn__format">' + esc(v.format) + "</span>" +
               '<span class="format-btn__price">' + utils.price(v.price) + (out ? '<span class="sr-only"> · épuisé</span>' : "") + "</span></a></li>";
-          }).join("") + "</ul>" +
+          }).join("") +
+          // Au-delà de 4 formats : un bouton « +N » qui ouvre la fiche (carte plus compacte).
+          (product.variants.length > 4 ? '<li><a class="format-btn format-btn--more" href="' + href + '">+' + (product.variants.length - 4) +
+            '<span class="sr-only"> autres formats</span></a></li>' : "") + "</ul>" +
           '<p class="product-card__doc">' + (store.productHasCoa(product)
             ? '<span class="badge badge--doc">Certificat d’analyse disponible</span>'
             : '<span class="badge badge--nodoc">Certificat à ajouter</span>') + "</p>" +
