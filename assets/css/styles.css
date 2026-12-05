@@ -11,9 +11,9 @@
   --ink-soft: #3C4A5B;
   --muted: #66727F;
   --line: #DCD5C5;
-  --accent: #35B8B3;
-  --accent-strong: #0A6F6D;
-  --accent-soft: #DDEFEC;
+  --accent: #2A9BFF;
+  --accent-strong: #1466C2;
+  --accent-soft: #E2EEFB;
 
   --ok-fg: #1B6243;   --ok-bg: #E1F0E7;
   --low-fg: #7A4E00;  --low-bg: #FAEBC6;
@@ -265,7 +265,7 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 .mol-bond--thin { stroke-width: 1.2; opacity: .55; }
 .mol-node { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .mol-node--accent { fill: var(--accent); }
-.mol-ring { fill: rgba(53, 184, 179, .14); stroke: var(--accent-strong); stroke-width: 2; stroke-linejoin: round; }
+.mol-ring { fill: rgba(42, 155, 255, .14); stroke: var(--accent-strong); stroke-width: 2; stroke-linejoin: round; }
 .mol-layer--back { opacity: .2; }
 .mol-layer--mid { opacity: .4; }
 
@@ -818,7 +818,7 @@ figure { margin: 0; }
 /* ---------- Accueil façon boutique ---------- */
 .btn--light { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .btn--light:hover { background: #fff; color: var(--ink); }
-.shop-hero { background: radial-gradient(120% 140% at 85% 20%, #17405A 0%, var(--ink) 55%); color: #E9EEF3; overflow: hidden; }
+.shop-hero { background: radial-gradient(120% 140% at 85% 20%, #123F70 0%, var(--ink) 55%); color: #E9EEF3; overflow: hidden; }
 .shop-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px; }
 .shop-hero h1 { color: #fff; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.2rem); margin-bottom: .35em; }
 .shop-hero .eyebrow { color: var(--accent); }

@@ -28,9 +28,9 @@ window.SITE_CONFIG = {
     inkSoft: "#3C4A5B",      // texte secondaire
     muted: "#66727F",        // texte tertiaire
     line: "#DCD5C5",         // bordures fines
-    accent: "#35B8B3",       // turquoise : illustrations et aplats
-    accentStrong: "#0A6F6D", // turquoise foncé : liens et boutons (contraste texte)
-    accentSoft: "#DDEFEC"    // fond d'accent
+    accent: "#2A9BFF",       // bleu du logo : illustrations et aplats
+    accentStrong: "#1466C2", // bleu foncé : liens et boutons (contraste texte)
+    accentSoft: "#E2EEFB"    // fond d'accent
   },
 
   // Coordonnées et informations légales : à fournir par le propriétaire.

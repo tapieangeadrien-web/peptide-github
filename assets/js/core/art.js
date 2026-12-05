@@ -79,7 +79,7 @@
     return bonds + nodes;
   }
 
-  var CAP_COLORS = ["#0A6F6D", "#8A3B12", "#3C4A5B", "#6B3FA0", "#B23A48", "#2E6FB7", "#B07A12", "#2F7D4F"];
+  var CAP_COLORS = ["#1466C2", "#8A3B12", "#3C4A5B", "#6B3FA0", "#B23A48", "#2E6FB7", "#B07A12", "#2F7D4F"];
 
   /** Coupe un nom en lignes courtes pour l'étiquette (3 lignes au plus). */
   function labelLines(name) {
@@ -160,7 +160,7 @@
         : [{ x: .22, k: .62 }, { x: .78, k: .62 }, { x: .5, k: .86 }];
       // ordre de dessin : les côtés d'abord, le flacon central par-dessus
       var order = list.length === 3 ? [list[1], list[2], list[0]] : list;
-      var g = '<circle cx="' + f(w / 2) + '" cy="' + f(h * .52) + '" r="' + f(h * .42) + '" fill="rgba(53,184,179,.16)"/>';
+      var g = '<circle cx="' + f(w / 2) + '" cy="' + f(h * .52) + '" r="' + f(h * .42) + '" fill="rgba(42,155,255,.16)"/>';
       order.forEach(function (p, i) {
         var sl = slots[i], scale = (h * sl.k) / 218;
         g += vialShape(p, w * sl.x, h * .96 - 214 * scale, scale);
