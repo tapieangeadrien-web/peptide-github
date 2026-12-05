@@ -7,7 +7,9 @@
 window.SITE_CONFIG = {
   brand: {
     // Nom provisoire : sa disponibilité (marque, nom de domaine) n'a pas été vérifiée.
-    name: "Séquence Lab",
+    name: "Peptigen",
+    // Logo en deux couleurs : début (foncé ou blanc) + fin (bleu).
+    logo: { start: "PEPTI", end: "GEN" },
     provisional: true,
     baseline: "Références peptidiques · Traçabilité par lot"
   },
@@ -63,7 +65,7 @@ window.SITE_CONFIG = {
     ],
     // Une case à cocher par phrase : toutes doivent être cochées pour entrer.
     confirmations: [
-      "Je confirme avoir 18 ans ou plus.",
+      "Je confirme avoir 21 ans ou plus.",
       "Je confirme consulter ce site dans le cadre d’une activité de recherche et comprendre que ces produits ne sont pas destinés à l’usage humain."
     ],
     boutonEntrer: "Entrer sur le site",

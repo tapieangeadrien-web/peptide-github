@@ -265,6 +265,15 @@
       { href: "#/aide", label: "Aide", match: /^\/(aide|contact|livraison|retours)/ }
     ],
 
+    // Logo Peptigen : molécule (gris + bleu) et nom en deux couleurs.
+    LOGO_MARK: '<svg viewBox="0 0 44 32" class="logo__mark" aria-hidden="true" focusable="false"><defs><linearGradient id="pg-o" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8D99A6"/><stop offset=".55" stop-color="#8D99A6" stop-opacity=".35"/><stop offset="1" stop-color="#1A86F0"/></linearGradient></defs><path d="M12.65 25.66 A20.0 6.8 -22 1 1 39.21 7.90" fill="none" stroke="url(#pg-o)" stroke-width="1.6" stroke-linecap="round"/><path d="M20.30 12.40 L13.20 8.30 L6.10 12.40 L6.10 20.60 L13.20 24.70" fill="none" stroke="#8D99A6" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.20 24.70 L20.30 20.60 L20.30 12.40 L27.40 8.30 L34.50 12.40 L34.50 20.60 L27.40 24.70" fill="none" stroke="#1A86F0" stroke-width="1.7" stroke-linejoin="round"/><path d="M27.40 24.70 L20.30 20.60" fill="none" stroke="#1A86F0" stroke-width="1.7"/><circle cx="13.20" cy="8.30" r="2.3" fill="#8D99A6"/><circle cx="13.20" cy="24.70" r="1.8" fill="#8D99A6"/><circle cx="6.10" cy="20.60" r="1.8" fill="#8D99A6"/><circle cx="6.10" cy="12.40" r="1.8" fill="#8D99A6"/><circle cx="27.40" cy="8.30" r="2.3" fill="#1A86F0"/><circle cx="34.50" cy="12.40" r="1.9" fill="#1A86F0"/><circle cx="34.50" cy="20.60" r="1.9" fill="#1A86F0"/><circle cx="27.40" cy="24.70" r="1.9" fill="#1A86F0"/><circle cx="20.30" cy="20.60" r="1.9" fill="#1A86F0"/><circle cx="20.30" cy="12.40" r="1.9" fill="#1A86F0"/></svg>',
+    LOGO_MARK_DARK: '<svg viewBox="0 0 44 32" class="logo__mark" aria-hidden="true" focusable="false"><defs><linearGradient id="pg-o2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#D5DCE3"/><stop offset=".55" stop-color="#D5DCE3" stop-opacity=".35"/><stop offset="1" stop-color="#2A9BFF"/></linearGradient></defs><path d="M12.65 25.66 A20.0 6.8 -22 1 1 39.21 7.90" fill="none" stroke="url(#pg-o2)" stroke-width="1.6" stroke-linecap="round"/><path d="M20.30 12.40 L13.20 8.30 L6.10 12.40 L6.10 20.60 L13.20 24.70" fill="none" stroke="#D5DCE3" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.20 24.70 L20.30 20.60 L20.30 12.40 L27.40 8.30 L34.50 12.40 L34.50 20.60 L27.40 24.70" fill="none" stroke="#2A9BFF" stroke-width="1.7" stroke-linejoin="round"/><path d="M27.40 24.70 L20.30 20.60" fill="none" stroke="#2A9BFF" stroke-width="1.7"/><circle cx="13.20" cy="8.30" r="2.3" fill="#D5DCE3"/><circle cx="13.20" cy="24.70" r="1.8" fill="#D5DCE3"/><circle cx="6.10" cy="20.60" r="1.8" fill="#D5DCE3"/><circle cx="6.10" cy="12.40" r="1.8" fill="#D5DCE3"/><circle cx="27.40" cy="8.30" r="2.3" fill="#2A9BFF"/><circle cx="34.50" cy="12.40" r="1.9" fill="#2A9BFF"/><circle cx="34.50" cy="20.60" r="1.9" fill="#2A9BFF"/><circle cx="27.40" cy="24.70" r="1.9" fill="#2A9BFF"/><circle cx="20.30" cy="20.60" r="1.9" fill="#2A9BFF"/><circle cx="20.30" cy="12.40" r="1.9" fill="#2A9BFF"/></svg>',
+    logoWord: function () {
+      var l = cfg.brand.logo;
+      if (!l) return '<span class="logo__text">' + esc(cfg.brand.name) + "</span>";
+      return '<span class="logo__word" aria-hidden="true"><span class="logo__start">' + esc(l.start) + '</span><span class="logo__end">' + esc(l.end) + "</span></span>";
+    },
+
     renderChrome: function () {
       document.getElementById("demo-strip").innerHTML =
         '<p class="demo-strip"><strong>Site de démonstration</strong> — catalogue, prix et stocks fictifs. Aucun achat réel, aucun paiement.</p>';
@@ -272,8 +281,8 @@
       document.getElementById("site-header").innerHTML =
         '<div class="container site-header__bar">' +
           '<a class="logo" href="#/" aria-label="' + esc(cfg.brand.name) + ' — accueil">' +
-            '<svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M7 20l6-8 6 8 6-8"/><circle cx="13" cy="12" r="2.2"/><circle cx="19" cy="20" r="2.2"/></svg>' +
-            '<span class="logo__text">' + esc(cfg.brand.name) + "</span></a>" +
+            ui.LOGO_MARK +
+            ui.logoWord() + "</a>" +
           '<button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">' + ui.icon("menu") + '<span class="sr-only">Menu</span></button>' +
           '<div class="site-nav" id="site-nav">' +
             '<nav aria-label="Navigation principale"><ul>' +
@@ -304,7 +313,7 @@
       var year = new Date().getFullYear();
       document.getElementById("site-footer").innerHTML =
         '<div class="container site-footer__grid">' +
-          '<div class="site-footer__brand"><p class="logo__text">' + esc(cfg.brand.name) + "</p>" +
+          '<div class="site-footer__brand"><p class="logo logo--footer">' + ui.LOGO_MARK_DARK + ui.logoWord() + "</p>" +
             "<p>" + esc(cfg.brand.baseline) + ".</p>" +
             '<p class="site-footer__note">Nom provisoire. Ce site est une maquette : il ne constitue ni une offre de vente, ni un conseil.</p></div>' +
           ui.footerCol("Boutique", [["#/catalogue", "Catalogue"], ["#/qualite", "Qualité & COA"], ["#/panier", "Panier"], ["#/compte", "Espace client"]]) +
