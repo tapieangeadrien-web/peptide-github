@@ -232,10 +232,23 @@
     return g;
   }
 
+  /* Photos de produits (assets/img/produits/, liste dans photos.js). */
+  function photoOf(product) {
+    var list = window.PHOTOS_PRODUITS || [];
+    return product && list.indexOf(product.slug) >= 0 ? "assets/img/produits/" + product.slug + ".jpg" : null;
+  }
+  function photoTag(product, src, label) {
+    return '<img class="vial-photo" src="' + src + '" loading="lazy" decoding="async" ' +
+      (label ? 'alt="' + App.utils.esc(label) + '"' : 'alt="" aria-hidden="true"') + ">";
+  }
+
   var art = {
-    /** Flacon illustré d'un produit (fond moléculaire discret). `label` rend l'image accessible. */
+    photoOf: photoOf,
+    /** Flacon d'un produit : sa photo si elle existe, sinon le flacon dessiné. */
     vial: function (product, opts) {
       opts = opts || {};
+      var photo = photoOf(product);
+      if (photo) return photoTag(product, photo, opts.label);
       var w = opts.w || 320, h = opts.h || 220;
       var a11y = opts.label
         ? 'role="img" aria-label="' + App.utils.esc(opts.label) + '"'
@@ -254,6 +267,13 @@
       opts = opts || {};
       var w = opts.w || 520, h = opts.h || 380;
       var list = (products || []).slice(0, 3);
+      // Les trois produits ont une photo : on affiche les photos côte à côte.
+      if (list.length && list.every(photoOf)) {
+        var ord = list.length === 3 ? [list[1], list[0], list[2]] : list;
+        return '<div class="vial-photos">' + ord.map(function (p, i) {
+          return '<img class="vial-photos__img' + (list.length === 3 && i === 1 ? " is-main" : "") + '" src="' + photoOf(p) + '" alt="" aria-hidden="true">';
+        }).join("") + "</div>";
+      }
       var slots = list.length === 1 ? [{ x: .5, k: .86 }]
         : list.length === 2 ? [{ x: .32, k: .74 }, { x: .68, k: .74 }]
         : [{ x: .22, k: .62 }, { x: .78, k: .62 }, { x: .5, k: .86 }];
