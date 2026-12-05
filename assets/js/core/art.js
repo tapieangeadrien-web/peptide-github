@@ -98,6 +98,27 @@
       '" text-anchor="middle"' + (extra || "") + ">" + App.utils.esc(content) + "</text>";
   }
 
+  /* Logo de la marque sur l'étiquette : la molécule du logo (sans dégradé, pour
+     éviter les identifiants SVG en double), et le nom en deux couleurs. */
+  var markInner = null;
+  function brandMark(x0, y0, w, h) {
+    if (markInner === null) {
+      var src = (App.ui && App.ui.LOGO_MARK_DARK) || "";
+      markInner = src.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<defs>.*?<\/defs>/, "")
+        .replace(/stroke="url\(#[^)]*\)"/g, 'stroke="#6F93B8"');
+    }
+    if (!markInner) return "";
+    return '<svg x="' + f(x0) + '" y="' + f(y0) + '" width="' + f(w) + '" height="' + f(h) + '" viewBox="0 0 44 32">' + markInner + "</svg>";
+  }
+  function brandStart() {
+    var l = (window.SITE_CONFIG && SITE_CONFIG.brand && SITE_CONFIG.brand.logo) || null;
+    return App.utils.esc(l ? l.start : (SITE_CONFIG.brand.name || ""));
+  }
+  function brandEnd() {
+    var l = (window.SITE_CONFIG && SITE_CONFIG.brand && SITE_CONFIG.brand.logo) || null;
+    return App.utils.esc(l ? l.end : "");
+  }
+
   /** Flacon dessiné, avec le nom, le format et la référence sur l'étiquette. */
   function vialShape(product, cx, top, scale) {
     var cap = CAP_COLORS[hash(product.sku || product.name) % CAP_COLORS.length];
@@ -107,9 +128,8 @@
     var bw = 84, bx = -bw / 2;                          // corps du flacon
     var lines = labelLines(product.name);
     var longest = lines.reduce(function (m, l) { return Math.max(m, l.length); }, 1);
-    var fs = Math.min(14, 68 / (longest * 0.74));       // taille du nom selon sa longueur
-    var fsF = Math.min(9.5, 68 / (Math.max(fmt.length, 1) * 0.6));
-    var nameTop = 112 + (3 - lines.length) * fs * 0.45;
+    var fs = Math.min(13, 70 / (longest * 0.7));       // taille du nom selon sa longueur
+    var fsF = Math.min(9, 66 / (Math.max(fmt.length, 1) * 0.6));
     var g = "";
     // ombre
     g += '<ellipse cx="' + x(0) + '" cy="' + y(212) + '" rx="' + f(52 * s) + '" ry="' + f(6 * s) + '" fill="rgba(15,30,46,.14)"/>';
@@ -121,14 +141,22 @@
       ' fill="rgba(235,244,246,.9)" stroke="#9FB3BC" stroke-width="' + f(1.4 * s) + '"/>';
     // poudre lyophilisée
     g += '<rect x="' + x(bx + 5) + '" y="' + y(182) + '" width="' + f((bw - 10) * s) + '" height="' + f(21 * s) + '" rx="' + f(4 * s) + '" fill="#FFFFFF" stroke="#E2E8EA" stroke-width="' + f(s) + '"/>';
-    // étiquette
-    g += '<rect x="' + x(bx) + '" y="' + y(92) + '" width="' + f(bw * s) + '" height="' + f(82 * s) + '" fill="#FFFFFF" stroke="#D5DDE0" stroke-width="' + f(s) + '"/>';
-    g += '<rect x="' + x(bx) + '" y="' + y(92) + '" width="' + f(bw * s) + '" height="' + f(9 * s) + '" fill="' + cap + '"/>';
-    lines.forEach(function (l, i) { g += txt(cx, top + (nameTop + i * fs * 1.08) * s, fs * s, 700, "#0F1E2E", l); });
-    g += txt(cx, top + 152 * s, fsF * s, 600, cap, fmt);
-    g += txt(cx, top + 166 * s, 7 * s, 400, "#66727F", product.sku || "", ' font-family="ui-monospace, Menlo, monospace"');
+    // étiquette Peptigen : bandeau bleu nuit avec le logo, puis nom, format, mention recherche et référence
+    g += '<rect x="' + x(bx) + '" y="' + y(90) + '" width="' + f(bw * s) + '" height="' + f(88 * s) + '" fill="#FFFFFF" stroke="#D5DDE0" stroke-width="' + f(s) + '"/>';
+    g += '<rect x="' + x(bx) + '" y="' + y(90) + '" width="' + f(bw * s) + '" height="' + f(19 * s) + '" fill="#0F1E2E"/>';
+    g += brandMark(cx + (-37) * s, top + 92.5 * s, 19 * s, 14 * s);
+    g += '<text x="' + x(-16) + '" y="' + y(103.2) + '" font-size="' + f(8.4 * s) + '" font-weight="800" letter-spacing="' + f(0.55 * s) + '"' +
+      ' font-family="Avenir Next, Futura, Century Gothic, Segoe UI, system-ui, sans-serif">' +
+      '<tspan fill="#FFFFFF">' + brandStart() + '</tspan><tspan fill="#3AA3FF">' + brandEnd() + "</tspan></text>";
+    var nameBlock = lines.length * fs * 1.08;
+    var nameY = 111 + (38 - nameBlock) / 2 + fs * 0.86;
+    lines.forEach(function (l, i) { g += txt(cx, top + (nameY + i * fs * 1.08) * s, fs * s, 700, "#0F1E2E", l); });
+    g += txt(cx, top + 157 * s, fsF * s, 700, cap, fmt);
+    g += '<line x1="' + x(bx + 10) + '" y1="' + y(161) + '" x2="' + x(-bx - 10) + '" y2="' + y(161) + '" stroke="#DCE3E6" stroke-width="' + f(0.8 * s) + '"/>';
+    g += txt(cx, top + 167.6 * s, 4.7 * s, 700, "#8A3B12", "RECHERCHE UNIQUEMENT", ' letter-spacing="' + f(0.3 * s) + '"');
+    g += txt(cx, top + 175 * s, 6 * s, 400, "#66727F", product.sku || "", ' font-family="ui-monospace, Menlo, monospace"');
     // reflet
-    g += '<rect x="' + x(bx + 7) + '" y="' + y(80) + '" width="' + f(5 * s) + '" height="' + f(118 * s) + '" rx="' + f(2.5 * s) + '" fill="rgba(255,255,255,.75)"/>';
+    g += '<rect x="' + x(bx + 7) + '" y="' + y(80) + '" width="' + f(5 * s) + '" height="' + f(118 * s) + '" rx="' + f(2.5 * s) + '" fill="rgba(255,255,255,.45)"/>';
     // sertissage métal + capsule
     g += '<rect x="' + x(-27) + '" y="' + y(38) + '" width="' + f(54 * s) + '" height="' + f(16 * s) + '" rx="' + f(2 * s) + '" fill="#B9C2C8" stroke="#8E9AA2" stroke-width="' + f(s) + '"/>';
     g += '<rect x="' + x(-31) + '" y="' + y(12) + '" width="' + f(62 * s) + '" height="' + f(28 * s) + '" rx="' + f(5 * s) + '" fill="' + cap + '"/>';
