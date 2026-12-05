@@ -119,48 +119,116 @@
     return App.utils.esc(l ? l.end : "");
   }
 
-  /** Flacon dessiné, avec le nom, le format et la référence sur l'étiquette. */
+  /* Couleurs : éclaircir (amt > 0) ou assombrir (amt < 0) une couleur hexadécimale. */
+  function shade(hex, amt) {
+    var n = parseInt(String(hex).replace("#", ""), 16);
+    var r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    var t = amt < 0 ? 0 : 255, k = Math.abs(amt);
+    function m(c) { return Math.round(c + (t - c) * k); }
+    return "#" + ((1 << 24) + (m(r) << 16) + (m(g) << 8) + m(b)).toString(16).slice(1);
+  }
+  var uid = 0;
+
+  /** Flacon réaliste (verre, capsule métal, bouchon, étiquette Peptigen). */
   function vialShape(product, cx, top, scale) {
     var cap = CAP_COLORS[hash(product.sku || product.name) % CAP_COLORS.length];
     var formats = (product.variants || []).map(function (v) { return v.format; });
     var fmt = formats.length > 2 ? formats[0] + " …" : formats.join(" / ");
     var s = scale, x = function (v) { return f(cx + v * s); }, y = function (v) { return f(top + v * s); };
-    var bw = 84, bx = -bw / 2;                          // corps du flacon
+    var bw = 84, bx = -bw / 2;
     var lines = labelLines(product.name);
     var longest = lines.reduce(function (m, l) { return Math.max(m, l.length); }, 1);
-    var fs = Math.min(13, 70 / (longest * 0.7));       // taille du nom selon sa longueur
+    var fs = Math.min(13, 70 / (longest * 0.7));
     var fsF = Math.min(9, 66 / (Math.max(fmt.length, 1) * 0.6));
-    var g = "";
-    // ombre
-    g += '<ellipse cx="' + x(0) + '" cy="' + y(212) + '" rx="' + f(52 * s) + '" ry="' + f(6 * s) + '" fill="rgba(15,30,46,.14)"/>';
-    // verre : col + épaule + corps
-    g += '<path d="M' + x(-22) + " " + y(52) + " L" + x(-22) + " " + y(62) + " Q" + x(-22) + " " + y(70) + " " + x(bx) + " " + y(76) +
-      " L" + x(bx) + " " + y(200) + " Q" + x(bx) + " " + y(208) + " " + x(bx + 8) + " " + y(208) +
-      " L" + x(-bx - 8) + " " + y(208) + " Q" + x(-bx) + " " + y(208) + " " + x(-bx) + " " + y(200) +
-      " L" + x(-bx) + " " + y(76) + " Q" + x(22) + " " + y(70) + " " + x(22) + " " + y(62) + " L" + x(22) + " " + y(52) + ' Z"' +
-      ' fill="rgba(235,244,246,.9)" stroke="#9FB3BC" stroke-width="' + f(1.4 * s) + '"/>';
-    // poudre lyophilisée
-    g += '<rect x="' + x(bx + 5) + '" y="' + y(182) + '" width="' + f((bw - 10) * s) + '" height="' + f(21 * s) + '" rx="' + f(4 * s) + '" fill="#FFFFFF" stroke="#E2E8EA" stroke-width="' + f(s) + '"/>';
-    // étiquette Peptigen : bandeau bleu nuit avec le logo, puis nom, format, mention recherche et référence
-    g += '<rect x="' + x(bx) + '" y="' + y(90) + '" width="' + f(bw * s) + '" height="' + f(88 * s) + '" fill="#FFFFFF" stroke="#D5DDE0" stroke-width="' + f(s) + '"/>';
-    g += '<rect x="' + x(bx) + '" y="' + y(90) + '" width="' + f(bw * s) + '" height="' + f(19 * s) + '" fill="#0F1E2E"/>';
+    var id = "vl" + (++uid);
+    var liquid = /liquide/i.test((product.specs && product.specs.forme) || "");
+
+    var defs = "<defs>" +
+      // verre : bords plus denses, centre transparent
+      '<linearGradient id="' + id + 'g" x1="0" x2="1" y1="0" y2="0">' +
+        '<stop offset="0" stop-color="#9DB0BA" stop-opacity=".75"/><stop offset=".08" stop-color="#DCE6EB" stop-opacity=".55"/>' +
+        '<stop offset=".25" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset=".7" stop-color="#F4F8FA" stop-opacity=".2"/>' +
+        '<stop offset=".92" stop-color="#C9D6DD" stop-opacity=".55"/><stop offset="1" stop-color="#8FA3AE" stop-opacity=".8"/></linearGradient>' +
+      // métal de la capsule
+      '<linearGradient id="' + id + 'm" x1="0" x2="1" y1="0" y2="0">' +
+        '<stop offset="0" stop-color="#7E8990"/><stop offset=".18" stop-color="#C9D0D4"/><stop offset=".32" stop-color="#F7F9FA"/>' +
+        '<stop offset=".5" stop-color="#AEB7BD"/><stop offset=".72" stop-color="#E6EAEC"/><stop offset="1" stop-color="#6F7A81"/></linearGradient>' +
+      // plastique du bouchon
+      '<linearGradient id="' + id + 'c" x1="0" x2="1" y1="0" y2="0">' +
+        '<stop offset="0" stop-color="' + shade(cap, -0.45) + '"/><stop offset=".22" stop-color="' + shade(cap, 0.18) + '"/>' +
+        '<stop offset=".38" stop-color="' + shade(cap, 0.32) + '"/><stop offset=".6" stop-color="' + cap + '"/>' +
+        '<stop offset="1" stop-color="' + shade(cap, -0.5) + '"/></linearGradient>' +
+      // ombre de l’étiquette sur le cylindre
+      '<linearGradient id="' + id + 'l" x1="0" x2="1" y1="0" y2="0">' +
+        '<stop offset="0" stop-color="#0F1E2E" stop-opacity=".30"/><stop offset=".12" stop-color="#0F1E2E" stop-opacity=".06"/>' +
+        '<stop offset=".26" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity="0"/>' +
+        '<stop offset=".8" stop-color="#0F1E2E" stop-opacity=".05"/><stop offset="1" stop-color="#0F1E2E" stop-opacity=".34"/></linearGradient>' +
+      // contenu (poudre ou liquide)
+      '<linearGradient id="' + id + 'p" x1="0" x2="1" y1="0" y2="0">' +
+        (liquid
+          ? '<stop offset="0" stop-color="#BFD3DD" stop-opacity=".7"/><stop offset=".35" stop-color="#EEF5F8" stop-opacity=".45"/><stop offset="1" stop-color="#AFC4CF" stop-opacity=".75"/>'
+          : '<stop offset="0" stop-color="#D9DEE1"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#F3F5F6"/><stop offset="1" stop-color="#C9D0D4"/>') +
+      "</linearGradient>" +
+      '<radialGradient id="' + id + 's" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0F1E2E" stop-opacity=".32"/><stop offset="1" stop-color="#0F1E2E" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="' + id + 'k"><path d="' + bodyPath() + '"/></clipPath>' +
+      "</defs>";
+
+    function bodyPath() {
+      return "M" + x(-22) + " " + y(52) + " L" + x(-22) + " " + y(62) + " Q" + x(-22) + " " + y(70) + " " + x(bx) + " " + y(77) +
+        " L" + x(bx) + " " + y(199) + " Q" + x(bx) + " " + y(208) + " " + x(bx + 9) + " " + y(208) +
+        " L" + x(-bx - 9) + " " + y(208) + " Q" + x(-bx) + " " + y(208) + " " + x(-bx) + " " + y(199) +
+        " L" + x(-bx) + " " + y(77) + " Q" + x(22) + " " + y(70) + " " + x(22) + " " + y(62) + " L" + x(22) + " " + y(52) + " Z";
+    }
+
+    var g = defs;
+    // ombre portée douce
+    g += '<ellipse cx="' + x(0) + '" cy="' + y(209) + '" rx="' + f(60 * s) + '" ry="' + f(7.5 * s) + '" fill="url(#' + id + 's)"/>';
+    // contenu au fond du flacon
+    g += '<g clip-path="url(#' + id + 'k)">' +
+      (liquid
+        ? '<rect x="' + x(bx) + '" y="' + y(120) + '" width="' + f(bw * s) + '" height="' + f(90 * s) + '" fill="url(#' + id + 'p)"/>'
+        : '<rect x="' + x(bx) + '" y="' + y(184) + '" width="' + f(bw * s) + '" height="' + f(26 * s) + '" fill="url(#' + id + 'p)"/>' +
+          '<ellipse cx="' + x(0) + '" cy="' + y(184) + '" rx="' + f(42 * s) + '" ry="' + f(3.2 * s) + '" fill="#FFFFFF"/>') +
+      // fond épais du verre
+      '<ellipse cx="' + x(0) + '" cy="' + y(205) + '" rx="' + f(40 * s) + '" ry="' + f(4 * s) + '" fill="#B7C6CE" opacity=".55"/>' +
+      "</g>";
+    // verre
+    g += '<path d="' + bodyPath() + '" fill="url(#' + id + 'g)" stroke="#8EA2AD" stroke-opacity=".7" stroke-width="' + f(1.1 * s) + '"/>';
+
+    // étiquette
+    var LT = 90, LH = 88;
+    g += '<rect x="' + x(bx) + '" y="' + y(LT) + '" width="' + f(bw * s) + '" height="' + f(LH * s) + '" fill="#FFFFFF"/>';
+    g += '<rect x="' + x(bx) + '" y="' + y(LT) + '" width="' + f(bw * s) + '" height="' + f(19 * s) + '" fill="#0F1E2E"/>';
+    g += '<rect x="' + x(bx) + '" y="' + y(LT + 19) + '" width="' + f(bw * s) + '" height="' + f(1.6 * s) + '" fill="' + cap + '"/>';
     g += brandMark(cx + (-37) * s, top + 92.5 * s, 19 * s, 14 * s);
     g += '<text x="' + x(-16) + '" y="' + y(103.2) + '" font-size="' + f(8.4 * s) + '" font-weight="800" letter-spacing="' + f(0.55 * s) + '"' +
       ' font-family="Avenir Next, Futura, Century Gothic, Segoe UI, system-ui, sans-serif">' +
       '<tspan fill="#FFFFFF">' + brandStart() + '</tspan><tspan fill="#3AA3FF">' + brandEnd() + "</tspan></text>";
     var nameBlock = lines.length * fs * 1.08;
-    var nameY = 111 + (38 - nameBlock) / 2 + fs * 0.86;
-    lines.forEach(function (l, i) { g += txt(cx, top + (nameY + i * fs * 1.08) * s, fs * s, 700, "#0F1E2E", l); });
-    g += txt(cx, top + 157 * s, fsF * s, 700, cap, fmt);
+    var nameY = 112 + (37 - nameBlock) / 2 + fs * 0.86;
+    lines.forEach(function (l, i) { g += txt(cx, top + (nameY + i * fs * 1.08) * s, fs * s, 800, "#0F1E2E", l); });
+    g += txt(cx, top + 157 * s, fsF * s, 700, shade(cap, -0.15), fmt);
     g += '<line x1="' + x(bx + 10) + '" y1="' + y(161) + '" x2="' + x(-bx - 10) + '" y2="' + y(161) + '" stroke="#DCE3E6" stroke-width="' + f(0.8 * s) + '"/>';
     g += txt(cx, top + 167.6 * s, 4.7 * s, 700, "#8A3B12", "RECHERCHE UNIQUEMENT", ' letter-spacing="' + f(0.3 * s) + '"');
     g += txt(cx, top + 175 * s, 6 * s, 400, "#66727F", product.sku || "", ' font-family="ui-monospace, Menlo, monospace"');
-    // reflet
-    g += '<rect x="' + x(bx + 7) + '" y="' + y(80) + '" width="' + f(5 * s) + '" height="' + f(118 * s) + '" rx="' + f(2.5 * s) + '" fill="rgba(255,255,255,.45)"/>';
-    // sertissage métal + capsule
-    g += '<rect x="' + x(-27) + '" y="' + y(38) + '" width="' + f(54 * s) + '" height="' + f(16 * s) + '" rx="' + f(2 * s) + '" fill="#B9C2C8" stroke="#8E9AA2" stroke-width="' + f(s) + '"/>';
-    g += '<rect x="' + x(-31) + '" y="' + y(12) + '" width="' + f(62 * s) + '" height="' + f(28 * s) + '" rx="' + f(5 * s) + '" fill="' + cap + '"/>';
-    g += '<rect x="' + x(-25) + '" y="' + y(16) + '" width="' + f(8 * s) + '" height="' + f(20 * s) + '" rx="' + f(3 * s) + '" fill="rgba(255,255,255,.28)"/>';
+    // volume de l’étiquette (cylindre)
+    g += '<rect x="' + x(bx) + '" y="' + y(LT) + '" width="' + f(bw * s) + '" height="' + f(LH * s) + '" fill="url(#' + id + 'l)"/>';
+
+    // reflets du verre
+    g += '<rect x="' + x(bx + 6) + '" y="' + y(80) + '" width="' + f(4.5 * s) + '" height="' + f(120 * s) + '" rx="' + f(2.2 * s) + '" fill="#FFFFFF" opacity=".55"/>';
+    g += '<rect x="' + x(bx + 13) + '" y="' + y(84) + '" width="' + f(1.6 * s) + '" height="' + f(110 * s) + '" rx="' + f(.8 * s) + '" fill="#FFFFFF" opacity=".35"/>';
+    g += '<rect x="' + x(-bx - 9) + '" y="' + y(84) + '" width="' + f(2.4 * s) + '" height="' + f(112 * s) + '" rx="' + f(1.2 * s) + '" fill="#FFFFFF" opacity=".3"/>';
+    g += '<path d="M' + x(-30) + " " + y(74) + " Q" + x(-20) + " " + y(68) + " " + x(-18) + " " + y(60) + '" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="' + f(2 * s) + '" stroke-linecap="round"/>';
+
+    // capsule aluminium serti
+    g += '<rect x="' + x(-27) + '" y="' + y(37) + '" width="' + f(54 * s) + '" height="' + f(18 * s) + '" rx="' + f(2 * s) + '" fill="url(#' + id + 'm)"/>';
+    g += '<rect x="' + x(-27) + '" y="' + y(51.5) + '" width="' + f(54 * s) + '" height="' + f(3.5 * s) + '" rx="' + f(1.5 * s) + '" fill="#5F6A71" opacity=".35"/>';
+    g += '<rect x="' + x(-27) + '" y="' + y(37) + '" width="' + f(54 * s) + '" height="' + f(1.4 * s) + '" fill="#FFFFFF" opacity=".5"/>';
+    // bouchon plastique « flip-off »
+    g += '<rect x="' + x(-31) + '" y="' + y(13) + '" width="' + f(62 * s) + '" height="' + f(26 * s) + '" rx="' + f(4 * s) + '" fill="url(#' + id + 'c)"/>';
+    g += '<ellipse cx="' + x(0) + '" cy="' + y(14.5) + '" rx="' + f(29 * s) + '" ry="' + f(2.6 * s) + '" fill="' + shade(cap, 0.35) + '" opacity=".75"/>';
+    g += '<rect x="' + x(-31) + '" y="' + y(35) + '" width="' + f(62 * s) + '" height="' + f(4 * s) + '" rx="' + f(1.5 * s) + '" fill="' + shade(cap, -0.35) + '" opacity=".6"/>';
+    g += '<rect x="' + x(-22) + '" y="' + y(17) + '" width="' + f(6 * s) + '" height="' + f(16 * s) + '" rx="' + f(3 * s) + '" fill="#FFFFFF" opacity=".28"/>';
     return g;
   }
 
@@ -174,7 +242,10 @@
         : 'aria-hidden="true" focusable="false"';
       var scale = (h * 0.94) / 218;
       return '<svg class="mol vial" viewBox="0 0 ' + w + " " + h + '" ' + a11y + ' font-family="inherit">' +
-        '<g opacity=".35">' + chain(product.sku, w, h, opts) + "</g>" +
+        // fond « studio photo », étendu au-delà du cadre pour remplir toute la vignette
+        '<defs><radialGradient id="st' + (++uid) + '" gradientUnits="userSpaceOnUse" cx="' + f(w / 2) + '" cy="' + f(h * .42) + '" r="' + f(Math.max(w, h) * .8) + '">' +
+          '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F0F3F5"/><stop offset="1" stop-color="#D9E0E5"/></radialGradient></defs>' +
+        '<rect x="' + (-w) + '" y="' + (-h) + '" width="' + (3 * w) + '" height="' + (3 * h) + '" fill="url(#st' + uid + ')"/>' +
         vialShape(product, w / 2, h * 0.02, scale) + "</svg>";
     },
 

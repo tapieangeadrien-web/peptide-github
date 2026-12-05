@@ -959,3 +959,7 @@ a.trust__item:hover strong { text-decoration: underline; text-underline-offset: 
   .col-grid--big .col-card__count { font-size: .9rem; }
   .col-grid--big .col-card__media { flex-basis: 38%; aspect-ratio: auto; }
 }
+
+/* Flacons réalistes : le fond studio remplit toute la vignette */
+.product-card__media, .product__media, .col-card__media, .cart-line__media { overflow: hidden; }
+.product-card__media svg.vial, .product__media svg.vial, .col-card__media svg.vial, .cart-line__media svg.vial { overflow: visible; }
