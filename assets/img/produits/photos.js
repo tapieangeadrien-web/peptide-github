@@ -29,6 +29,7 @@ window.PHOTOS_PRODUITS = [
   "nad",
   "pt-141",
   "retatrutide",
+  "retatrutide-tesamorelin",
   "selank",
   "selank-semax",
   "semax",

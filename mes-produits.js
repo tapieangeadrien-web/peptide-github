@@ -43,12 +43,12 @@ var MES_COLLECTIONS = [
   {
     nom: "Packs & mélanges",
     // Flacons qui contiennent plusieurs peptides en même temps.
-    produits: ["Wolverine", "CJC-1295 sans DAC + Ipamorelin", "Tesamorelin + Ipamorelin",
+    produits: ["Retatrutide + Tesamorelin", "Wolverine", "CJC-1295 sans DAC + Ipamorelin", "Tesamorelin + Ipamorelin",
                "Selank + Semax", "Glow", "Klow"]
   },
   {
     nom: "Gestion du poids & Métabolisme",
-    produits: ["Retatrutide", "MOTS-c", "AOD-9604", "Tesamorelin", "Cagrilintide", "5-amino-1MQ", "SLU-PP-332"]
+    produits: ["Retatrutide", "Retatrutide + Tesamorelin", "MOTS-c", "AOD-9604", "Tesamorelin", "Cagrilintide", "5-amino-1MQ", "SLU-PP-332"]
   },
   {
     nom: "Agonistes GLP-1 / incrétines",
@@ -1481,6 +1481,35 @@ var MES_PRODUITS = [
       {
         format: "15 mg",
         prix: 89.99,
+        stock: 0,
+        alerteStockBas: 5,
+        lot: "",
+        recuLe: "",
+        coaFichier: "",
+        coaLaboratoire: "",
+        coaMethode: "",
+        coaDate: ""
+      }
+    ]
+  },
+
+  /* ───────────── Produit 41 ───────────── */
+  {
+    nom: "Retatrutide + Tesamorelin",
+    reference: "SL-041",
+    famille: "Associations",
+    description: "Association de deux peptides dans un même flacon (Retatrutide + Tesamorelin), poudre lyophilisée. Proportions à vérifier sur la fiche du fournisseur.",
+
+    sequence: "",
+    masseMolaire: "",
+    cas: "",
+    forme: "Poudre lyophilisée",
+    conservation: "Entre 2 et 8 °C, à l’abri de la lumière",
+
+    formats: [
+      {
+        format: "20 mg",
+        prix: 99.99,
         stock: 0,
         alerteStockBas: 5,
         lot: "",
