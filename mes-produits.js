@@ -41,6 +41,12 @@ var MES_COLLECTIONS = [
     produits: []
   },
   {
+    nom: "Packs & mélanges",
+    // Flacons qui contiennent plusieurs peptides en même temps.
+    produits: ["Wolverine", "CJC-1295 sans DAC + Ipamorelin", "Tesamorelin + Ipamorelin",
+               "Selank + Semax", "Glow", "Klow"]
+  },
+  {
     nom: "Gestion du poids & Métabolisme",
     produits: ["Retatrutide", "MOTS-c", "AOD-9604", "Tesamorelin", "Cagrilintide", "5-amino-1MQ", "SLU-PP-332"]
   },
@@ -1049,7 +1055,7 @@ var MES_PRODUITS = [
     nom: "Glow",
     reference: "SL-026",
     famille: "Associations",
-    description: "Mélange de peptides en flacon (composition à indiquer).",
+    description: "Mélange GHK-Cu + BPC-157 + TB-500 en un seul flacon (proportions à vérifier sur la fiche du fournisseur).",
 
     sequence: "",
     masseMolaire: "",
@@ -1078,7 +1084,7 @@ var MES_PRODUITS = [
     nom: "Klow",
     reference: "SL-027",
     famille: "Associations",
-    description: "Mélange de peptides en flacon (composition à indiquer).",
+    description: "Mélange GHK-Cu + KPV + BPC-157 + TB-500 en un seul flacon (proportions à vérifier sur la fiche du fournisseur).",
 
     sequence: "",
     masseMolaire: "",
@@ -1107,7 +1113,7 @@ var MES_PRODUITS = [
     nom: "Wolverine",
     reference: "SL-028",
     famille: "Associations",
-    description: "Mélange de peptides en flacon (composition à indiquer).",
+    description: "Mélange BPC-157 + TB-500 en un seul flacon (proportions à vérifier sur la fiche du fournisseur).",
 
     sequence: "",
     masseMolaire: "",
