@@ -82,6 +82,8 @@
       var coaLine = '<p class="buy__coa">' + ui.icon("file") + "<span>Certificat d’analyse" + (documented
         ? " — lot " + esc(documented.lotNumber) + ' : <a href="' + esc(utils.safeUrl(documented.coa.fileUrl)) + '" target="_blank" rel="noopener noreferrer">voir le rapport<span class="sr-only"> (nouvel onglet)</span></a>'
         : ' : <button type="button" class="linklike" data-scroll="lots" data-fid="coa-link">document à ajouter</button>') + "</span></p>";
+      var ficheLine = (window.FICHES_PRODUITS || []).indexOf(product.slug) < 0 ? "" :
+        '<p class="buy__coa">' + ui.icon("download") + '<span>Fiche produit : <a href="documents/fiches/' + esc(product.slug) + '.pdf" download="Peptigen-' + esc(product.slug) + '.pdf">télécharger le PDF<span class="sr-only"> de ' + esc(product.name) + "</span></a></span></p>";
       return (
         '<fieldset class="variants"><legend>Format</legend><div class="variants__list">' +
           product.variants.map(function (v) {
@@ -96,6 +98,7 @@
           '<div class="buy__price"><p class="price">' + utils.price(variant.price) + "</p>" + ui.demoTag("Prix de démonstration") + "</div>" +
           '<p class="sku" style="margin:0">Réf. du format : ' + esc(variant.sku) + "</p>" +
           coaLine +
+          ficheLine +
           '<div class="buy__stock">' + ui.statusBadge(stock.status) +
             "<span>" + (out ? "Indisponible pour le moment." : utils.plural(stock.quantity, "unité disponible", "unités disponibles") + " (stock de démonstration)") + "</span></div>" +
           '<div class="buy__row">' +
