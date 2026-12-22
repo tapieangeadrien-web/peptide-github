@@ -88,9 +88,14 @@
         collections = collections.concat(store.visibleCategories(u.id).filter(function (c) { return store.productsInCategory(c.id).length > 0; }));
       });
     }
+    var usedCovers = [];
     function colCard(cat) {
       var list = store.productsInCategory(cat.id);
-      var cover = list.filter(function (p) { return store.productStatus(p) !== "out"; })[0] || list[0];
+      // Image de la catégorie : si possible un produit pas encore montré, en stock de préférence.
+      var fresh = list.filter(function (p) { return usedCovers.indexOf(p.id) < 0; });
+      var pool = fresh.length ? fresh : list;
+      var cover = pool.filter(function (p) { return store.productStatus(p) !== "out"; })[0] || pool[0];
+      usedCovers.push(cover.id);
       return '<a class="col-card" href="' + utils.buildHash("/catalogue", { cat: cat.id }) + '">' +
         '<span class="col-card__body"><strong>' + esc(cat.name) + "</strong>" +
           '<span class="col-card__count">' + utils.plural(list.length, "produit", "produits") + " " + ui.icon("arrow") + "</span></span>" +

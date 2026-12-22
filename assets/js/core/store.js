@@ -249,6 +249,11 @@
       });
       return best;
     },
+    /** Prix « à partir de » : le moins cher des formats disponibles (de tous les formats si tout est épuisé). */
+    fromPrice: function (product) {
+      var available = product.variants.filter(function (v) { return store.variantStock(v.sku).quantity > 0; });
+      return Math.min.apply(null, (available.length ? available : product.variants).map(function (v) { return v.price; }));
+    },
     resetCatalog: function () {
       remove("products");
       remove("lots");

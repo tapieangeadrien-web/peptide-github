@@ -4,13 +4,14 @@
   var ui = App.ui, store = App.store, utils = App.utils, cfg = App.config;
   var esc = utils.esc;
 
+  var DEFAULT_SORT = "dispo"; // produits en stock en premier, puis par nom
   var SORTS = {
+    dispo: "En stock d’abord",
     nom: "Nom (A → Z)",
     ref: "Référence (A → Z)",
     recent: "Lots reçus récemment",
     "prix-asc": "Prix croissant",
-    "prix-desc": "Prix décroissant",
-    dispo: "Disponibilité"
+    "prix-desc": "Prix décroissant"
   };
 
   var COA = { avec: "Disponible", sans: "À ajouter" };
@@ -35,7 +36,7 @@
       dispo: store.STATUS[q.dispo] ? q.dispo : "",
       format: q.format || "",
       coa: COA[q.coa] ? q.coa : "",
-      tri: SORTS[q.tri] ? q.tri : "nom"
+      tri: SORTS[q.tri] ? q.tri : DEFAULT_SORT
     };
 
     var formats = [];
@@ -70,7 +71,7 @@
         if (state.cat && !store.inCategory(p, state.cat)) return false;
         if (needle) {
           var cat = store.category(p.category);
-          var haystack = utils.fold([p.name, p.sku, cat ? cat.name : ""].concat(
+          var haystack = utils.fold([p.name, p.sku, p.summary || "", cat ? cat.name : ""].concat(
             p.variants.map(function (v) { return v.sku + " " + v.format; })).join(" "));
           if (haystack.indexOf(needle) < 0) return false;
         }
@@ -87,7 +88,7 @@
         }
         return true;
       });
-      var minPrice = function (p) { return Math.min.apply(null, p.variants.map(function (v) { return v.price; })); };
+      var minPrice = store.fromPrice;
       var byName = function (a, b) { return a.name.localeCompare(b.name, cfg.locale); };
       list.sort(function (a, b) {
         if (state.tri === "prix-asc") return minPrice(a) - minPrice(b) || byName(a, b);
@@ -95,6 +96,9 @@
         if (state.tri === "ref") return a.sku.localeCompare(b.sku, cfg.locale, { numeric: true });
         if (state.tri === "recent") return store.lastReceived(b).localeCompare(store.lastReceived(a)) || byName(a, b);
         if (state.tri === "dispo") {
+          // Recherche : le produit qui porte ce nom passe avant les mélanges qui le contiennent.
+          var byMatch = needle ? (utils.fold(b.name).indexOf(needle) >= 0) - (utils.fold(a.name).indexOf(needle) >= 0) : 0;
+          if (byMatch) return byMatch;
           return store.STATUS[store.productStatus(a)].rank - store.STATUS[store.productStatus(b)].rank || byName(a, b);
         }
         return byName(a, b);
@@ -201,7 +205,7 @@
                 action: '<button type="button" class="btn btn--primary" data-reset>Réinitialiser les filtres</button>'
               });
           utils.setHash("/catalogue", {
-            q: state.q, univers: state.cat ? "" : state.univers, cat: state.cat, dispo: state.dispo, format: state.format, coa: state.coa, tri: state.tri === "nom" ? "" : state.tri
+            q: state.q, univers: state.cat ? "" : state.univers, cat: state.cat, dispo: state.dispo, format: state.format, coa: state.coa, tri: state.tri === DEFAULT_SORT ? "" : state.tri
           });
         }
 
@@ -211,7 +215,7 @@
         }
 
         function reset() {
-          state.q = ""; state.univers = ""; state.cat = ""; state.dispo = ""; state.format = ""; state.coa = ""; state.tri = "nom";
+          state.q = ""; state.univers = ""; state.cat = ""; state.dispo = ""; state.format = ""; state.coa = ""; state.tri = DEFAULT_SORT;
           syncForm();
           draw();
         }

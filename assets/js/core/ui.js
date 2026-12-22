@@ -84,8 +84,6 @@
     productCard: function (product) {
       var cat = store.category(product.category);
       var status = store.productStatus(product);
-      var prices = product.variants.map(function (v) { return v.price; });
-      var min = Math.min.apply(null, prices);
       var href = "#/produit/" + encodeURIComponent(product.slug);
       return '<article class="card product-card">' +
         '<a class="product-card__media" href="' + href + '" tabindex="-1" aria-hidden="true">' + art.vial(product) + "</a>" +
@@ -108,7 +106,7 @@
             ? '<span class="badge badge--doc">Certificat d’analyse disponible</span>'
             : '<span class="badge badge--nodoc">Certificat à ajouter</span>') + "</p>" +
           '<div class="product-card__foot">' +
-            '<p class="price">' + (prices.length > 1 ? '<span class="price__from">À partir de</span> ' : "") + utils.price(min) + "</p>" +
+            '<p class="price">' + (product.variants.length > 1 ? '<span class="price__from">À partir de</span> ' : "") + utils.price(store.fromPrice(product)) + "</p>" +
             ui.statusBadge(status) +
           "</div>" +
           '<a class="btn btn--ghost btn--block" href="' + href + '">Voir la fiche<span class="sr-only"> : ' + esc(product.name) + "</span></a>" +

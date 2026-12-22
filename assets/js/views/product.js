@@ -140,7 +140,7 @@
         ]) +
         '<div class="product">' +
           '<figure class="product__media">' + art.vial(product, { w: 480, h: 360, label: "Illustration d’un flacon de " + product.name }) +
-            "<figcaption>Illustration — ne représente pas le flacon réel</figcaption></figure>" +
+            "<figcaption>Illustration" + (art.photoOf(product) && product.variants.length > 1 ? " (format " + esc(product.variants[0].format) + ")" : "") + " — ne représente pas le flacon réel</figcaption></figure>" +
           '<div class="product__info">' +
             '<p class="eyebrow">' + esc(cat ? cat.name : "Catalogue") + "</p>" +
             "<h1>" + esc(product.name) + "</h1>" +
