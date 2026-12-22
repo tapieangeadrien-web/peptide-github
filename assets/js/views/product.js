@@ -129,6 +129,8 @@
         .sort(function (a, b) { return a.sku.localeCompare(b.sku); }));
     }
     related = related.slice(0, 4);
+    // Générateur documentaire : présent seulement si un jeu de données est relié à cette fiche.
+    var generateur = App.generateur && App.generateur.section ? App.generateur.section(product) : "";
 
     var html =
       '<div class="page-body" style="padding-top:28px"><div class="container">' +
@@ -152,6 +154,7 @@
 
         '<nav class="anchor-nav" aria-label="Sections de la fiche"><ul>' +
           '<li><button type="button" data-scroll="presentation">Présentation</button></li>' +
+          (generateur ? '<li><button type="button" data-scroll="generateur">Générateur</button></li>' : "") +
           '<li><button type="button" data-scroll="lots">Documents du lot</button></li>' +
           '<li><button type="button" data-scroll="livraison">Livraison et suivi</button></li>' +
           (related.length ? '<li><button type="button" data-scroll="associes">Vous pourriez aussi aimer</button></li>' : "") +
@@ -181,6 +184,8 @@
                 "<li>Le cadre de vente de chaque référence reste à valider par le propriétaire.</li>") +
           "</ul></aside></div>" +
         "</section>" +
+
+        generateur +
 
         '<section class="block" aria-labelledby="lots-title" id="lots" tabindex="-1">' + lotsBlock() + "</section>" +
 
@@ -218,6 +223,7 @@
         var notice = root.querySelector("#buy-notice");
 
         var sticky = root.querySelector("#sticky-buy");
+        if (generateur) App.generateur.monter(root.querySelector("#generateur"), product, function () { return sku; });
         function redraw() { ui.rerender(box, buybox()); sticky.innerHTML = stickyBar(); }
         // La barre apparaît quand le bouton « Ajouter au panier » de la fiche n'est pas à l'écran.
         if (window.IntersectionObserver) {
