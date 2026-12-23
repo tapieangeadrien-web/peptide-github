@@ -1,4 +1,4 @@
-/* Liste générée par outils/creer-fiches.mjs : produits qui ont une fiche PDF. */
+/* Liste générée par outils/creer-fiches.mjs : produits qui ont une fiche (image .jpg et .pdf). */
 window.FICHES_PRODUITS = [
   "ahk-cu",
   "bpc-157",

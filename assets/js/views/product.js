@@ -153,6 +153,10 @@
             '<div id="buybox">' + buybox() + "</div>" +
             '<p class="buy__notice" id="buy-notice" role="status" aria-live="polite"></p>' +
           "</div>" +
+          ((window.FICHES_PRODUITS || []).indexOf(product.slug) < 0 ? "" :
+            '<a class="product__fiche" href="documents/fiches/' + esc(product.slug) + '.jpg" target="_blank" rel="noopener noreferrer">' +
+              '<img src="documents/fiches/' + esc(product.slug) + '.jpg" width="1200" height="1800" loading="lazy" decoding="async" alt="Fiche produit ' + esc(product.name) + ' : référence, forme, formats et conservation">' +
+              '<span class="sr-only">Agrandir la fiche (nouvel onglet)</span></a>') +
         "</div>" +
 
         '<nav class="anchor-nav" aria-label="Sections de la fiche"><ul>' +
