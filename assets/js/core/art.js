@@ -232,23 +232,36 @@
     return g;
   }
 
-  /* Photos de produits (assets/img/produits/, liste dans photos.js). */
-  function photoOf(product) {
-    var list = window.PHOTOS_PRODUITS || [];
-    return product && list.indexOf(product.slug) >= 0 ? "assets/img/produits/" + product.slug + ".jpg" : null;
+  /* Visuels des produits : une image par format (assets/img/visuels/, liste dans liste.js),
+     sinon la photo unique du produit (assets/img/produits/, liste dans photos.js). */
+  function defaultVariant(product) {
+    var list = product.variants || [];
+    return list.filter(function (v) { return App.store.variantStock(v.sku).quantity > 0; })[0] || list[0];
   }
-  function photoTag(product, src, label) {
-    return '<img class="vial-photo" src="' + src + '" loading="lazy" decoding="async" ' +
+  function sceneOf(product, variant) {
+    var formats = product && (window.VISUELS_PRODUITS || {})[product.slug];
+    variant = variant || (formats && defaultVariant(product));
+    var key = formats && variant ? App.utils.slugify(variant.format) : "";
+    return key && formats.indexOf(key) >= 0 ? "assets/img/visuels/" + product.slug + "-" + key + ".webp" : null;
+  }
+  function photoOf(product, variant) {
+    var list = window.PHOTOS_PRODUITS || [];
+    return sceneOf(product, variant) ||
+      (product && list.indexOf(product.slug) >= 0 ? "assets/img/produits/" + product.slug + ".jpg" : null);
+  }
+  function photoTag(src, label) {
+    return '<img class="vial-photo' + (src.indexOf("/visuels/") > 0 ? " vial-photo--scene" : "") + '" src="' + src + '" loading="lazy" decoding="async" ' +
       (label ? 'alt="' + App.utils.esc(label) + '"' : 'alt="" aria-hidden="true"') + ">";
   }
 
   var art = {
     photoOf: photoOf,
-    /** Flacon d'un produit : sa photo si elle existe, sinon le flacon dessiné. */
+    sceneOf: sceneOf,
+    /** Flacon d'un produit : son visuel (au format opts.variant), sinon le flacon dessiné. */
     vial: function (product, opts) {
       opts = opts || {};
-      var photo = photoOf(product);
-      if (photo) return photoTag(product, photo, opts.label);
+      var photo = photoOf(product, opts.variant);
+      if (photo) return photoTag(photo, opts.label);
       var w = opts.w || 320, h = opts.h || 220;
       var a11y = opts.label
         ? 'role="img" aria-label="' + App.utils.esc(opts.label) + '"'
@@ -268,7 +281,7 @@
       var w = opts.w || 520, h = opts.h || 380;
       var list = (products || []).slice(0, 3);
       // Les trois produits ont une photo : on affiche les photos côte à côte.
-      if (list.length && list.every(photoOf)) {
+      if (list.length && list.every(function (p) { return photoOf(p); })) {
         var ord = list.length === 3 ? [list[1], list[0], list[2]] : list;
         return '<div class="vial-photos">' + ord.map(function (p, i) {
           return '<img class="vial-photos__img' + (list.length === 3 && i === 1 ? " is-main" : "") + '" src="' + photoOf(p) + '" alt="" aria-hidden="true">';

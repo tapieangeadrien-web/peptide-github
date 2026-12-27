@@ -61,6 +61,13 @@
     }
     var qty = 1;
 
+    /** Visuel du format choisi, et sa mention. */
+    function mediaBlock() {
+      var v = current();
+      var shown = art.sceneOf(product, v) ? v : product.variants[0];
+      return art.vial(product, { w: 480, h: 360, variant: v, label: "Illustration d’un flacon de " + product.name + ", " + shown.format }) +
+        "<figcaption>Illustration" + (art.photoOf(product, v) && product.variants.length > 1 ? " (format " + esc(shown.format) + ")" : "") + " — ne représente pas le flacon réel</figcaption>";
+    }
     function current() { return product.variants.filter(function (v) { return v.sku === sku; })[0]; }
 
     /** Barre fixe en bas de l'écran (téléphone) : prix du format choisi + ajout au panier. */
@@ -144,8 +151,7 @@
           { label: product.name }
         ]) +
         '<div class="product">' +
-          '<figure class="product__media">' + art.vial(product, { w: 480, h: 360, label: "Illustration d’un flacon de " + product.name }) +
-            "<figcaption>Illustration" + (art.photoOf(product) && product.variants.length > 1 ? " (format " + esc(product.variants[0].format) + ")" : "") + " — ne représente pas le flacon réel</figcaption></figure>" +
+          '<figure class="product__media">' + mediaBlock() + "</figure>" +
           '<div class="product__info">' +
             '<p class="eyebrow">' + esc(cat ? cat.name : "Catalogue") + "</p>" +
             "<h1>" + esc(product.name) + "</h1>" +
@@ -266,6 +272,7 @@
             qty = 1;
             say("");
             redraw();
+            root.querySelector(".product__media").innerHTML = mediaBlock();
             lots.innerHTML = lotsBlock();
             utils.setHash("/produit/" + product.slug, { format: sku });
           } else if (e.target.classList.contains("stepper__input")) {

@@ -34,7 +34,7 @@
           var max = Math.max(1, l.stock.quantity);
           var over = l.stock.quantity < l.qty;
           return '<li class="cart-line">' +
-            '<a class="cart-line__media" href="' + href + '" tabindex="-1" aria-hidden="true">' + art.vial(l.product, { w: 200, h: 200 }) + "</a>" +
+            '<a class="cart-line__media" href="' + href + '" tabindex="-1" aria-hidden="true">' + art.vial(l.product, { w: 200, h: 200, variant: l.variant }) + "</a>" +
             "<div>" +
               '<h2><a href="' + href + '">' + esc(l.product.name) + "</a></h2>" +
               "<p>Format " + esc(l.variant.format) + '</p><p class="sku">Réf. ' + esc(l.sku) + "</p>" +
