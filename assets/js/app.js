@@ -86,6 +86,8 @@
     store.syncDemoData();
     ui.renderChrome();
     ui.researchNotice();
+    if (App.intro) App.intro.auClic(); // intro animée au premier clic vers les peptides
+    document.addEventListener("click", function (e) { if (e.target.closest("[data-intro]")) App.intro && App.intro.jouer(); });
 
     // Lien d'évitement : place le focus sur le contenu sans changer de page.
     document.getElementById("skip-link").addEventListener("click", function (e) {

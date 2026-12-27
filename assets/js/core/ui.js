@@ -321,7 +321,8 @@
           ui.footerCol("Informations", [["#/a-propos", "À propos"], ["#/aide", "Aide & FAQ"], ["#/contact", "Contact"], ["#/livraison", "Livraison"], ["#/retours", "Retours"]]) +
           ui.footerCol("Cadre légal", [["#/conditions", "Conditions de vente"], ["#/confidentialite", "Confidentialité"], ["#/mentions-legales", "Mentions légales"], ["#/admin", "Administration (démo)"]]) +
         "</div>" +
-        '<div class="container site-footer__bottom"><p>© ' + year + " " + esc(cfg.brand.name) + " — démonstration. Les pages légales contiennent des champs à compléter.</p></div>";
+        '<div class="container site-footer__bottom"><p>© ' + year + " " + esc(cfg.brand.name) + " — démonstration. Les pages légales contiennent des champs à compléter. " +
+          '<button type="button" class="intro-replay" data-intro>Revoir l’intro</button></p></div>';
 
       // Menu mobile
       var toggle = document.getElementById("nav-toggle");

@@ -74,6 +74,15 @@ window.SITE_CONFIG = {
     joursAvantRedemande: 30
   },
 
+  // Intro animée, jouée au premier clic vers les peptides (catalogue, famille ou fiche), une fois par visite.
+  // afficher: false pour la retirer. Les flacons viennent des photos dans intro/images/.
+  intro: {
+    afficher: true,
+    sauf: ["col-eau-bacterio-accessoires"], // familles qui ne lancent pas l’intro
+    mots: ["Clarté", "Traçabilité", "Rigueur"],
+    bouton: "Accéder à la boutique"
+  },
+
   // Accueil : référence mise en avant (choix éditorial, sans lien avec les ventes).
   // Indiquez le `slug` d'une référence du catalogue ; à défaut, la première disponible est utilisée.
   home: {

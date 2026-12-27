@@ -1,0 +1,40 @@
+/* Intro animée (voir intro/intro.js ; réglages dans assets/js/config.js, bloc « intro »). */
+.intro {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink);
+  background: #E8E4D9;
+}
+.intro::backdrop { background: #E8E4D9; }
+.intro__toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s ease; }
+.intro.is-loaded .intro__toile { opacity: 1; }
+.intro__inner {
+  position: relative;
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+.intro__logo { display: inline-flex; align-items: center; gap: 10px; flex: none; animation: intro-in .7s ease-out both; }
+.intro__stage { flex: 0 1 min(100vw, 680px); min-height: 0; width: 100%; max-width: 760px; }
+.intro__words {
+  display: flex; align-items: center; justify-content: center; margin: 6px 0 0; flex: none;
+  font-family: var(--font-display); font-size: clamp(1.15rem, .7rem + 2.1vw, 2.3rem); line-height: 1.3;
+}
+.intro__words span { opacity: 0; }
+.intro__words span + span { margin-left: .75em; padding-left: .75em; border-left: 1px solid var(--accent); }
+.intro__words span:last-child { font-style: italic; color: var(--accent-strong); }
+.intro__actions { flex: none; display: grid; justify-items: center; gap: 10px; margin-top: 18px; visibility: hidden; }
+.intro__enter { border-radius: 99px; padding-inline: 30px; }
+.intro__more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; font-size: .92rem; }
+.intro__more label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; color: var(--ink-soft); }
+.intro__more input { width: 18px; height: 18px; accent-color: var(--accent-strong); }
+.intro__skip { position: absolute; right: 14px; bottom: 14px; }
+.intro.has-words .intro__words span { animation: intro-word .55s cubic-bezier(.22, .73, .23, 1) both; }
+.intro.has-words .intro__words span:nth-child(2) { animation-delay: .16s; }
+.intro.has-words .intro__words span:nth-child(3) { animation-delay: .32s; }
+.intro.is-ready .intro__actions { visibility: visible; animation: intro-in .45s ease-out both; }
+.intro.is-ready .intro__skip { display: none; }
+.intro.is-leaving { pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+.intro.is-leaving .intro__toile { transform: scale(1.08); transition: transform .45s ease-in; }
+@keyframes intro-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes intro-word { from { opacity: 0; transform: translateY(.42em); } to { opacity: 1; transform: none; } }
+@media (max-height: 560px) { .intro__logo { display: none; } .intro__actions { margin-top: 8px; gap: 2px; } }
+.intro-replay { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
